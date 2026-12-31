@@ -670,6 +670,138 @@ function askMgr(){
   manager(nc);
  };
 }
+/* ===== تحديث حروف تترس: بداية ===== */
+(function(){
+const css=document.createElement('style');
+css.textContent=`
+.c.bad i{background:#8c8c8c!important;outline-color:#fff!important}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:10px;background:repeating-linear-gradient(95deg,#ffffff0d 0 2px,#0000 2px 7px,#0000000a 7px 8px,#0000 8px 13px)}
+.c.win i,.c.win s{animation:winGlow .6s ease-in-out var(--d,0s) infinite alternate}
+.c.win.new i,.c.win.new s{animation:pieceDrop .46s,winGlow .6s ease-in-out calc(.46s + var(--d,0s)) infinite alternate}
+.over div{animation-delay:1.6s;animation-fill-mode:both}`;
+document.head.appendChild(css);
+
+/* إضاءة الطريق الفائز بالتتابع */
+const board0=boardHTML;
+boardHTML=function(v,fx){
+ let h=board0(v,fx);
+ if(!v.win)return h;
+ const path=[...v.win.path].reverse();
+ return h.replace(/data-x="(\d+)" data-y="(\d+)"/g,(m,x,y)=>{
+  const i=path.indexOf(x+','+y);
+  return i<0?m:m+` style="--d:${(i*1.4/path.length).toFixed(2)}s"`;
+ });
+};
+
+/* منع اختيار قطعة بعد الفوز، وتغيير السؤال خارج وقت الإجابة */
+const slot0=A.slot,change0=A.change;
+A.slot=i=>{if(!S.win)slot0(i)};
+A.change=()=>{if(S.phase==='judge'&&!S.win)change0()};
+
+/* نافذة الفوز عند المدير وحالة الاتصال */
+let seen=0,linking=false,beat=false;
+const commit0=commit,render0=render;
+commit=function(fn,silent){ui.hideWin=false;commit0(fn,silent)};
+A.closeWin=()=>{ui.hideWin=true;render()};
+render=function(){
+ render0();
+ const ch=app.querySelector('[data-a="change"]');
+ if(ch)ch.disabled=S.phase!=='judge'||!!S.win;
+ const rc=app.querySelector('[data-a="reconnect"]');
+ if(rc)rc.textContent=linked?'● متصل':linking?'… جاري الاتصال':'○ إعادة الاتصال';
+ if(S.win&&!ui.hideWin)app.insertAdjacentHTML('beforeend',`<div class="modal-bg"><div class="modal-box">
+  <h2 style="text-align:center;color:var(--${S.win.team})">🏆 فاز ${esc(T[S.win.team])}</h2>
+  <button class="blue m-btn" data-a="again">لعبة جديدة</button>
+  <button class="m-btn" data-a="undo">تراجع عن آخر حركة</button>
+  <button class="m-btn" data-a="closeWin">إغلاق</button></div></div>`);
+};
+
+/* إعادة الاتصال بدون حلقة */
+connect=function(){
+ if(!room||typeof Peer==='undefined')return;
+ clearTimeout(timer);
+ const old=peer;peer=conn=null;linked=false;linking=true;beat=false;
+ old?.destroy();
+ const p=peer=new Peer();
+ p.on('open',dial);p.on('error',()=>retry(p));p.on('disconnected',()=>retry(p));
+ timer=setTimeout(()=>retry(p),10000);
+ render();
+};
+dial=function(){
+ const p=peer,c=conn=p.connect(PRE+room,{reliable:true});
+ c.on('open',()=>{clearTimeout(timer);linked=true;linking=false;seen=Date.now();sync()});
+ c.on('data',()=>{seen=Date.now();beat=true});
+ c.on('close',()=>{if(c===conn)retry(p)});
+ clearTimeout(timer);timer=setTimeout(()=>{if(!c.open)retry(p)},8000);
+};
+/* نبضة كل 3 ثواني */
+setInterval(()=>{
+ if(!isMgr||!linked||document.hidden)return;
+ if(beat&&Date.now()-seen>10000)connect(true);
+ else if(conn?.open)conn.send({ping:1});
+},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)seen=Date.now()-6000});
+
+/* الأصوات (تتولد بالكود) */
+let AC,hint;
+document.addEventListener('pointerdown',()=>{
+ const K=window.AudioContext||window.webkitAudioContext;
+ if(!K)return;
+ AC=AC||new K();AC.resume();
+ hint?.remove();
+});
+function tone(f,at=0,dur=.12,vol=.2,type='sine'){
+ if(AC?.state!=='running')return;
+ const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);
+}
+function noise(dur,freq,vol){
+ if(AC?.state!=='running')return;
+ const n=AC.sampleRate*dur|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
+ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+ s.buffer=b;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;
+ s.connect(f).connect(g).connect(AC.destination);s.start();
+}
+let prev;
+function sounds(v){
+ const o=prev;prev=v;
+ if(v.cd&&v.cd!==o?.cd)tone(v.cd==='1'?880:587,0,.15);
+ if(!o||o.gid!==v.gid)return;
+ const had=new Set(o.pieces.map(p=>p.id)),has=new Set(v.pieces.map(p=>p.id));
+ if(!v.ghost&&o.pieces.some(p=>!has.has(p.id))){noise(.45,3500,.7);tone(90,0,.3,.4)}
+ else if(v.pieces.some(p=>!had.has(p.id))){noise(.07,1800,.6);tone(170,0,.1,.35,'triangle')}
+ if(v.win&&!o.win){
+  [392,494,587].forEach((f,i)=>tone(f,.35+i*.35,.2,.15,'triangle'));
+  [523,659,784,1047].forEach(f=>tone(f,1.6,1.1,.1,'triangle'));
+ }
+}
+
+/* جهة شاشة العرض: الرد على النبضة وتشغيل الأصوات */
+if(typeof Peer!=='undefined'){
+ const on0=Peer.prototype.on;
+ Peer.prototype.on=function(ev,fn,ctx){
+  if(ev!=='connection')return on0.call(this,ev,fn,ctx);
+  return on0.call(this,ev,c=>{
+   const con=c.on.bind(c);
+   c.on=(e,h)=>con(e,e!=='data'?h:v=>{
+    if(v?.ping){c.send({pong:1});return}
+    sounds(v);h(v);
+   });
+   if(AC?.state!=='running'&&!hint){
+    hint=document.createElement('button');
+    hint.textContent='🔊 المس لتشغيل الصوت';
+    hint.style.cssText='position:fixed;right:8px;bottom:8px;z-index:9000';
+    document.body.appendChild(hint);
+   }
+   fn(c);
+  },ctx);
+ };
+}
+})();
+/* ===== تحديث حروف تترس: نهاية ===== */
 
 const room0=new URLSearchParams(location.search).get('room');
 if(room0)manager(room0);
