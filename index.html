@@ -569,13 +569,51 @@ function display(){
  draw(last);host();
 }
 
+function askTV(){
+ const old=load(KEY+'-tv');
+ if(!old){display();return;}
+ app.innerHTML=`<div class="center">
+  <h2>توجد جلسة عرض محفوظة</h2>
+  <p>كود الجلسة الحالية: <b>${old}</b></p>
+  <button id="tvCont" class="blue">استكمال الجلسة الحالية</button>
+  <button id="tvNew" class="red">جلسة جديدة بكود جديد</button>
+ </div>`;
+ $('tvCont').onclick=display;
+ $('tvNew').onclick=()=>{
+  try{localStorage.removeItem(KEY+'-tv');localStorage.removeItem(KEY+'-view');}catch{}
+  display();
+ };
+}
+
+function askMgr(){
+ const typed=$('rc').value.trim();
+ const old=load(KEY);
+ if(!old?.S){manager(typed);return;}
+ app.innerHTML=`<div class="center">
+  <h2>توجد جلسة مدير محفوظة</h2>
+  <p>الكود الحالي: <b>${old.room||'غير محدد'}</b> | الجولة: <b>${old.S.round}</b></p>
+  <button id="mgCont" class="blue">استكمال الجلسة الحالية</button>
+  <input id="nrc" inputmode="numeric" maxlength="4" value="${esc(typed)}" placeholder="كود الجلسة الجديدة (4 أرقام)">
+  <button id="mgNew" class="red">جلسة جديدة بالكود أعلاه</button>
+ </div>`;
+ $('mgCont').onclick=()=>manager(old.room||typed);
+ $('mgNew').onclick=()=>{
+  const nc=$('nrc').value.trim();
+  if(!nc){alert('أدخل كود الجلسة الجديدة (4 أرقام) أولاً');return;}
+  try{localStorage.removeItem(KEY);}catch{}
+  manager(nc);
+ };
+}
+
 const room0=new URLSearchParams(location.search).get('room');
 if(room0)manager(room0);
 else if(location.search==='?tv')display();
 else{
  app.innerHTML='<div class="center"><h1>حروف تترس</h1><button id="bt" class="blue">شاشة العرض (التلفزيون / الآيباد)</button><input id="rc" inputmode="numeric" maxlength="4" placeholder="كود الجلسة للمدير"><button id="bm" class="red">لوحة تحكم المدير (الهاتف)</button></div>';
- $('bt').onclick=display;$('bm').onclick=()=>manager($('rc').value.trim());
+ $('bt').onclick=askTV;
+ $('bm').onclick=askMgr;
 }
+
 </script>
 </body>
 </html>
