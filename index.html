@@ -768,7 +768,14 @@ function noise(dur,freq,vol){
 let prev;
 function sounds(v){
  const o=prev;prev=v;
- if(v.cd&&v.cd!==o?.cd)tone(v.cd==='1'?880:587,0,.15);
+ if(v.cd&&v.cd!==o?.cd){
+  if(v.cd==='جاهزين؟')tone(440,.3,.35,.35,'square');
+  else tone(v.cd==='1'?1047:698,0,.25,.35,'square');
+ }
+ /* صوت اختيار القطعة */
+ if(o&&o.gid===v.gid&&o.phase==='choose'&&v.phase!=='choose'){
+  tone(520,0,.09,.3,'triangle');tone(780,.09,.14,.3,'triangle');
+ }
  if(!o||o.gid!==v.gid)return;
  const had=new Set(o.pieces.map(p=>p.id)),has=new Set(v.pieces.map(p=>p.id));
  if(!v.ghost&&o.pieces.some(p=>!has.has(p.id))){noise(.45,3500,.7);tone(90,0,.3,.4)}
@@ -800,8 +807,65 @@ if(typeof Peer!=='undefined'){
   },ctx);
  };
 }
+/* صوت الأزرار */
+document.addEventListener('click',e=>{
+ if(e.target.closest('button'))tone(600,0,.05,.12,'triangle');
+});
+
+/* إبقاء شاشة العرض شغالة */
+let lock=null,asking=false;
+async function awake(){
+ if(isMgr||asking||(lock&&!lock.released)||document.hidden||!navigator.wakeLock)return;
+ asking=true;
+ try{lock=await navigator.wakeLock.request('screen')}catch{}
+ asking=false;
+}
+setTimeout(awake,500);
+document.addEventListener('visibilitychange',awake);
+document.addEventListener('pointerdown',awake);
+
+/* زر أبعاد شاشة العرض */
+const SK='huroof-v1-size';
+let size=load(SK);
+const sizeCss=document.createElement('style');
+document.head.appendChild(sizeCss);
+function applySize(){
+ sizeCss.textContent=size?`#stage{width:${+size.w}cqw!important;height:${+size.h}cqh!important}`:'';
+ fit();
+}
+const gear=document.createElement('button');
+gear.textContent='⚙️';
+gear.style.cssText='position:fixed;top:6px;right:6px;z-index:9000;padding:6px 9px;opacity:.45;display:none';
+const panel=document.createElement('div');
+panel.className='card';
+panel.style.cssText='position:fixed;top:50px;right:6px;z-index:9001;width:260px;display:none;direction:rtl';
+panel.innerHTML=`<label>العرض <b></b><input type="range" data-k="w" min="50" max="100" style="width:100%"></label>
+<label>الارتفاع <b></b><input type="range" data-k="h" min="60" max="100" style="width:100%"></label>
+<button type="button" style="width:100%;margin-top:8px">الأبعاد الأصلية</button>`;
+function showValues(){
+ panel.querySelectorAll('input').forEach(i=>{
+  const st=document.getElementById('stage'),k=i.dataset.k;
+  const now=size?size[k]:st?Math.round(k==='w'?st.offsetWidth/st.parentElement.clientWidth*100:st.offsetHeight/st.parentElement.clientHeight*100):100;
+  i.value=now;i.previousElementSibling.textContent=i.value+'%';
+ });
+}
+gear.onclick=()=>{panel.style.display=panel.style.display==='none'?'block':'none';showValues()};
+panel.oninput=e=>{
+ const v={};
+ panel.querySelectorAll('input').forEach(i=>{v[i.dataset.k]=+i.value;i.previousElementSibling.textContent=i.value+'%'});
+ size=v;store(SK,size);applySize();
+};
+panel.querySelector('button').onclick=()=>{size=null;store(SK,null);applySize();showValues()};
+document.body.append(gear,panel);
+setInterval(()=>{
+ const tv=!!document.getElementById('stage');
+ gear.style.display=tv?'':'none';
+ if(!tv)panel.style.display='none';
+},1000);
+applySize();
 })();
 /* ===== تحديث حروف تترس: نهاية ===== */
+
 
 const room0=new URLSearchParams(location.search).get('room');
 if(room0)manager(room0);
