@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حروف تترس</title>
+<meta name="theme-color" content="#ece7de">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حروف تترس">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" id="appleIcon" href="./icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -671,7 +679,43 @@ else{
  $('bt').onclick=askTV;
  $('bm').onclick=askMgr;
 }
+</script>
 
+<!-- إعدادات التثبيت كتطبيق (PWA) وأيقونة iOS وزر ملء الشاشة -->
+<script>
+(function(){
+ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+ }
+ try{
+  const cv=document.createElement('canvas');cv.width=cv.height=180;
+  const ctx=cv.getContext('2d');
+  const rr=(x,y,w,h,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()};
+  rr(0,0,180,180,0,'#ece7de');
+  rr(24,24,132,132,20,'#cfc6b6');
+  const cells=[[33,33,'#3d6590'],[33,73,'#3d6590'],[33,113,'#3d6590'],[73,113,'#3d6590'],[73,33,'#b0514a'],[113,33,'#b0514a'],[113,73,'#b0514a'],[73,73,'#c99422'],[113,113,'#6f8260']];
+  cells.forEach(([x,y,c])=>rr(x,y,34,34,7,c));
+  const link=document.getElementById('appleIcon');
+  if(link)link.href=cv.toDataURL('image/png');
+ }catch{}
+ const root=document.documentElement;
+ const reqFS=root.requestFullscreen||root.webkitRequestFullscreen;
+ const isStandalone=window.matchMedia('(display-mode: fullscreen)').matches||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(reqFS&&!isStandalone){
+  const btn=document.createElement('button');
+  btn.id='pwaFsBtn';
+  btn.type='button';
+  btn.title='ملء الشاشة';
+  btn.textContent='⛶';
+  btn.style.cssText='position:fixed;top:6px;left:6px;z-index:9000;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:rgba(47,44,40,.65);color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 2px 8px #0003';
+  const syncBtn=()=>{btn.style.display=(document.fullscreenElement||document.webkitFullscreenElement)?'none':'flex'};
+  btn.onclick=()=>{try{reqFS.call(root)}catch{}};
+  document.addEventListener('fullscreenchange',syncBtn);
+  document.addEventListener('webkitfullscreenchange',syncBtn);
+  document.body.appendChild(btn);
+  syncBtn();
+ }
+})();
 </script>
 </body>
 </html>
