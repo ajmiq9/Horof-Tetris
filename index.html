@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حروف تترس</title>
- <meta name="app-version" content="6.1">
+ <meta name="app-version" content="6.2">
 <meta name="theme-color" content="#ece7de">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,11 +29,12 @@ button:disabled{opacity:.4;cursor:default}
 .blk-row{display:flex;gap:6px}
 .blk-row button{flex:1;padding:7px 8px;font-size:13px;background:#2d2a26;color:#fff;box-shadow:0 2px 6px #0002}
 .blk-row button:disabled{background:var(--empty);color:var(--text);opacity:.65}
-.c.blk i{box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -3px 0 rgba(0,0,0,.45)!important}
-.c.blk.g i{outline-color:#fff!important;opacity:.88}
-.blk-dot{display:inline-block;width:.82em;height:.82em;border-radius:3px;background:#191816;border:1.8px solid rgba(255,255,255,.9);box-shadow:0 1px 3px #0004;vertical-align:-.12em;margin-right:5px;flex-shrink:0}
+.c.blk i{box-shadow:none!important}
+.c.blk.g i{outline-color:#fff!important;opacity:.86}
+.blk-dot{display:inline-block;width:1.08em;height:.74em;border-radius:3px;background:#191816;border:1.8px solid rgba(255,255,255,.9);box-shadow:0 1px 3px #0004;vertical-align:-.08em;margin-right:5px;flex-shrink:0}
 .blk-dot.used{background:transparent;border:1.8px dashed rgba(255,255,255,.55);opacity:.48;box-shadow:none;position:relative}
 .blk-dot.used::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 42%,rgba(255,255,255,.8) 44% 56%,transparent 58%)}
+.start-btn{background:linear-gradient(135deg,#2f7d4b,#24633b);color:#fff;font-size:20px;padding:15px!important;box-shadow:0 5px 16px rgba(36,99,59,.32)}
 .card{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 4px 14px #0001}
 .row{display:flex;gap:8px}.row>*{flex:1}
 input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
@@ -142,8 +143,10 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
 .mini{direction:ltr;display:grid;gap:2px}
 .mini span{width:clamp(10px,2.6vh,28px);aspect-ratio:1;border-radius:3px}
 
-/* شاشة العرض مع تكبير واضح ومتجاوب لأسماء الفرق والإجابة */
-#tvw{direction:ltr;display:flex;width:100cqw;height:100cqh;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* شاشة العرض مع شريط سفلي مخصص لا يتداخل أبداً مع السؤال أو اللوحة */
+#tvShell{display:flex;flex-direction:column;width:100cqw;height:100cqh;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+#tvw{flex:1;min-height:0;direction:ltr;display:flex;width:100%;overflow:hidden;container-type:size}
+#tvWait{flex:1;min-height:0;width:100%;overflow:auto}
 .deco{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;writing-mode:vertical-rl;font-size:3cqh;font-weight:800;color:var(--slot2);background:repeating-linear-gradient(45deg,#0000 0 24px,#0000000a 24px 48px)}
 #stage{width:min(100cqw,133.33cqh);height:min(100cqh,75cqw);align-self:center;container-type:size}
 #tv{direction:ltr;display:grid;grid-template-columns:auto 1fr;width:100%;height:100%;padding:1.5cqh;gap:1.5cqh;overflow:hidden}
@@ -171,16 +174,18 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
 .tv-ans.red-ans .tv-ans-who{background:var(--red)}
 .tv-ans-val{font-size:clamp(18px,4.2cqh,44px);font-weight:800;color:var(--text);line-height:1.2}
 
-/* شريط الحالة السفلي وأزرار التحكم على شاشة العرض (في موقع آمن بعيد عن شريط الآيباد) */
-.conn{position:absolute;left:calc(env(safe-area-inset-left,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);font-size:13px;font-weight:700;background:rgba(250,248,244,.92);padding:5px 11px;border-radius:10px;box-shadow:0 2px 8px #0002;z-index:25;pointer-events:auto;display:flex;align-items:center;gap:6px}
-.tv-dock{position:absolute;right:calc(env(safe-area-inset-right,0px) + 8px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:26;display:flex;align-items:center;gap:6px;pointer-events:auto;direction:rtl}
-.tv-dock button{padding:7px 11px;font-size:13px;border-radius:10px;background:rgba(250,248,244,.92);color:var(--text);box-shadow:0 2px 8px #0002;backdrop-filter:blur(4px)}
-.tv-dock .snd-need{background:var(--hammer);color:#fff;animation:mpPulse 1.2s ease-in-out infinite alternate}
+/* شريط التحكم والحالة السفلي المخصص لشاشة العرض (خارج منطقة اللوحة والسؤال تماماً) */
+#tvBar{flex:0 0 auto;direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 6px) calc(env(safe-area-inset-left,0px) + 10px);background:rgba(250,248,244,.92);border-top:1px solid var(--board);z-index:12}
+.conn{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tv-dock{display:flex;align-items:center;gap:6px;direction:rtl;flex-wrap:wrap}
+.tv-dock button{padding:6px 11px;font-size:13px;border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 1px 5px #0002;border:1px solid var(--empty)}
+.tv-dock .snd-need{background:var(--hammer);color:#fff;border-color:transparent;animation:mpPulse 1.2s ease-in-out infinite alternate}
 .tv-dock .snd-off{opacity:.7}
 .tv-dock .exit-btn{color:var(--red)}
+.ready-tv{font-size:clamp(18px,3.6cqh,36px);font-weight:800;color:var(--text);opacity:.85;line-height:1.5}
 
 /* لوحة تعديل الأبعاد مع زر إغلاق واضح */
-.size-panel{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 52px);z-index:35;width:min(280px,86cqw);direction:rtl;pointer-events:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px #0004;border:1.5px solid var(--board)}
+.size-panel{position:absolute;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:35;width:min(280px,86cqw);direction:rtl;pointer-events:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px #0004;border:1.5px solid var(--board)}
 .size-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--empty);padding-bottom:6px}
 .size-head b{font-size:15px}
 .size-close{background:var(--empty);color:var(--text);padding:4px 10px;border-radius:8px;font-size:13px;box-shadow:none}
@@ -290,7 +295,7 @@ const THEME_CONFIG = {
   hammerBg2:  '#be8920', // وسط تدرج بطاقة المطرقة النادرة
   hammerBg3:  '#f0cf72', // نهاية تدرج بطاقة المطرقة النادرة
   hammerText: '#fffdf5', // لون الحرف داخل بطاقة المطرقة النادرة
-  black:      '#23211e'  // لون المربع الأسود غير القابل للتكسير
+  black:      '#1e1c19'  // لون الحفرة غير القابلة للتكسير
  },
 
  // 3) إعدادات حجم خط السؤال في شاشة العرض
@@ -311,9 +316,10 @@ const THEME_CONFIG = {
   D: 12  // الدومينو (مربعان فقط)
  },
 
- // 5) إعدادات ميزة المربع الأسود غير القابل للتكسير (تُفعَّل وتُوقَف من إعدادات المدير)
- blackBlock: {
-  size: 2 // 2 لمربع 2×2 (4 خانات)، أو غيّرها إلى 1 لخانة واحدة 1×1
+ // 5) إعدادات ميزة «الحفرة» غير القابلة للتكسير (تُفعَّل وتُوقَف من إعدادات المدير)
+ pit: {
+  w: 3, // العرض (3 مربعات)
+  h: 2  // الارتفاع (مربعان) — قابلة للتدوير 90° لتصبح 2×3
  }
 };
 /* ======================= نهاية إعدادات الهوية ======================= */
@@ -361,7 +367,11 @@ const cleanName=t=>String(t||'').replace(/[<>&"]/g,'').trim().slice(0,18);
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 Object.assign(T,load(NK)||{});
 const OPTS=Object.assign({blackOn:false},load(OPTK)||{});
-const blackOff=()=>THEME_CONFIG.blackBlock?.size===1?[[0,0]]:[[0,0],[1,0],[0,1],[1,1]];
+function blackOff(){
+ const w=Math.max(1,THEME_CONFIG.pit?.w||3),h=Math.max(1,THEME_CONFIG.pit?.h||2),cells=[];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)cells.push([x,y]);
+ return cells;
+}
 
 /* أيقونات مثلثات التحريك الواضحة */
 const ARROWS={
@@ -501,7 +511,7 @@ const SFX={
  bad(){
   P({f0:185,f1:115,dur:.16,vol:.36,type:'sine',attack:.006});
  },
- /* 9) تثبيت المربع الأسود — ضربة حجر ثقيلة ثابتة */
+ /* 9) تثبيت الحفرة — ضربة حجر ثقيلة ثابتة */
  blackPlace(){
   P({f0:155,f1:52,dur:.15,vol:.50,type:'triangle'});
   P({f0:95,f1:42,dur:.18,vol:.42,type:'sine'});
@@ -592,8 +602,8 @@ function newGame(resetScores=false){
  const prevScores=(!resetScores&&S?.scores)?copy(S.scores):{blue:0,red:0};
  const prevStreak=(!resetScores&&S)?streakNow():null;
  const stock=newStock();
- S={gid:uid(),pieces:[],stock,sel:Math.random()*4|0,round:1,count:0,phase:'judge',team:null,showQ:true,win:null,q:null,scores:prevScores,streak:prevStreak,t0:Date.now(),smashed:0,ko:false,blackOn:!!OPTS.blackOn,blackUsed:{blue:false,red:false}};
- ask();undo=[];redo=[];
+ S={gid:uid(),pieces:[],stock,sel:Math.random()*4|0,round:1,count:0,phase:'ready',team:null,showQ:true,win:null,q:null,scores:prevScores,streak:prevStreak,t0:null,smashed:0,ko:false,blackOn:!!OPTS.blackOn,blackUsed:{blue:false,red:false}};
+ undo=[];redo=[];
  ui={ghost:null,pick:null,emModal:false,emEdit:false,cd:null,hideWin:false};
 }
 function judge(team){
@@ -677,9 +687,15 @@ function exitToHome(askText){
 }
 
 const A={
+ start:()=>{
+  if(S.phase!=='ready'||S.win)return;
+  ui.emEdit=false;
+  commit(()=>{S.phase='judge';S.t0=Date.now();ask()},true);
+  startCd();
+ },
  win:t=>judge(t),
  change:()=>{if(S.phase==='judge'&&!S.win)commit(ask)},
- refresh:()=>commit(()=>{S.stock=newStock();if(S.phase!=='choose'){ask();S.phase='judge'}}),
+ refresh:()=>commit(()=>{S.stock=newStock();if(S.phase!=='choose'&&S.phase!=='ready'){ask();S.phase='judge'}}),
  showq:()=>{S.showQ=!S.showQ;sync()},
  slot:i=>{if(S.phase!=='choose'||S.win)return;ui.emEdit=false;commit(()=>{S.sel=+i;S.phase='judge';ask()},true);startCd()},
  rot:()=>{ui.ghost.off=rotate(ui.ghost.off);sync()},
@@ -705,7 +721,7 @@ const A={
  useBlack:team=>{
   if(!S.blackOn||S.win||S.blackUsed?.[team])return;
   ui.emModal=ui.emEdit=false;ui.pick=null;
-  ui.ghost={off:blackOff(),x:5,y:5,team:'black',blackOwner:team};
+  ui.ghost={off:blackOff(),x:4,y:5,team:'black',blackOwner:team};
   sync();
  },
  move:()=>{const p=S.pieces.find(p=>p.id===ui.pick),x=Math.min(...p.cells.map(c=>c[0])),y=Math.min(...p.cells.map(c=>c[1]));ui.ghost={off:p.cells.map(c=>[c[0]-x,c[1]-y]),x,y,team:p.team,move:p.id};ui.pick=null;sync()},
@@ -718,7 +734,7 @@ const A={
  },
  new:()=>{if(confirm('بدء لعبة جديدة وتصفير اللوحة بالكامل؟')){newGame();sync()}},
  resetScores:()=>{if(confirm('تصفير عدّاد انتصارات الفريقين؟')){ui.emModal=false;commit(()=>{S.scores={blue:0,red:0};S.streak=null})}},
- reset:()=>{if(confirm('تصفير سجل الأسئلة؟')){used=[];ui.emModal=false;if(S.phase!=='choose')ask();sync()}},
+ reset:()=>{if(confirm('تصفير سجل الأسئلة؟')){used=[];ui.emModal=false;if(S.phase!=='choose'&&S.phase!=='ready')ask();sync()}},
  reconnect:()=>connect(true),
  exit:()=>exitToHome('هل تريد الخروج من لوحة المدير والعودة للشاشة الرئيسية؟'),
  again:()=>{newGame();sync()}
@@ -744,13 +760,13 @@ function boardHTML(v,fx={}){
    const ins=a=>a?'1px':'2.5px';
    const cr=(s1,s2,a1,a2)=>(s1||s2)?'0':(a1||a2)?'2px':'7px';
    const col=`var(--${p.team})`;
-   const lip=b?'':'box-shadow:inset 0 -3px 0 #0002;';
+   const lip=(b||p.team==='black')?'':'box-shadow:inset 0 -3px 0 #0002;';
    c+=' p'+(p.team==='black'?' blk':'');
    st=`background:${col};top:${ins(ta)};bottom:${ins(ba)};left:${ins(la)};right:${ins(ra)};border-radius:${cr(t,l,ta,la)} ${cr(t,r,ta,ra)} ${cr(b,r,ba,ra)} ${cr(b,l,ba,la)};${lip}`;
    if(r){
     const bt=(ta&&ally(x+1,y-1))?'1px':'2.5px';
     const bb=(ba&&ally(x+1,y+1))?'1px':'2.5px';
-    const bl=(!b&&!same(x+1,y+1))?'box-shadow:inset 0 -3px 0 #0002;':'';
+    const bl=(!b&&!same(x+1,y+1)&&p.team!=='black')?'box-shadow:inset 0 -3px 0 #0002;':'';
     br+=`<s style="background:${col};left:calc(100% - 3px);right:-3px;top:${bt};bottom:${bb};${bl}"></s>`;
    }
    if(b){
@@ -786,17 +802,17 @@ function shapeHTML(sh){
  const c=SHAPES[sh],w=Math.max(...c.map(a=>a[0]))+1;
  return`<div class="mini" style="grid-template-columns:repeat(${w},auto)">${c.map(([x,y])=>`<span style="grid-area:${y+1}/${x+1};background:#fff"></span>`).join('')}</div>`;
 }
-const stockHTML=(v,flips)=>`<div class="stock">${v.stock.map((s,i)=>`<div class="slot ${s.shape==='H'?'h':''} ${v.phase!=='choose'&&v.sel===i?'on':''} ${flips?.has(i)?'flip':''}" style="${s.shape==='H'?'':`background-color:var(--slot${i+1})`}" data-a="slot" data-v="${i}"><b>${s.letter}</b>${shapeHTML(s.shape)}</div>`).join('')}</div>`;
+const stockHTML=(v,flips)=>`<div class="stock">${v.stock.map((s,i)=>`<div class="slot ${s.shape==='H'?'h':''} ${v.phase!=='choose'&&v.phase!=='ready'&&v.sel===i?'on':''} ${flips?.has(i)?'flip':''}" style="${s.shape==='H'?'':`background-color:var(--slot${i+1})`}" data-a="slot" data-v="${i}"><b>${s.letter}</b>${shapeHTML(s.shape)}</div>`).join('')}</div>`;
 function scoresHTML(sc,st,blackOn,blackUsed){
  const bc=st?.n>=2&&st.team==='blue'?' 👑':'',rc=st?.n>=2&&st.team==='red'?' 👑':'';
- const bBlk=blackOn?`<em class="blk-dot${blackUsed?.blue?' used':''}" title="${blackUsed?.blue?'تم استخدام المربع الأسود':'المربع الأسود متاح'}"></em>`:'';
- const rBlk=blackOn?`<em class="blk-dot${blackUsed?.red?' used':''}" title="${blackUsed?.red?'تم استخدام المربع الأسود':'المربع الأسود متاح'}"></em>`:'';
+ const bBlk=blackOn?`<em class="blk-dot${blackUsed?.blue?' used':''}" title="${blackUsed?.blue?'تم استخدام الحفرة':'الحفرة متاحة'}"></em>`:'';
+ const rBlk=blackOn?`<em class="blk-dot${blackUsed?.red?' used':''}" title="${blackUsed?.red?'تم استخدام الحفرة':'الحفرة متاحة'}"></em>`:'';
  return`<div class="scores"><div class="sc blue"><span>${bBlk}${esc(T.blue)}${bc}</span><b>${sc?.blue??0}</b></div><div class="sc red"><span>${rBlk}${esc(T.red)}${rc}</span><b>${sc?.red??0}</b></div></div>`;
 }
 
 function view(){
- S.t0=S.t0||Date.now();
- if(S.win)S.dur=S.dur||Date.now()-S.t0;else delete S.dur;
+ if(S.phase!=='ready')S.t0=S.t0||Date.now();
+ if(S.win)S.dur=S.dur||(S.t0?Date.now()-S.t0:0);else delete S.dur;
  const key=S.gid+JSON.stringify(S.pieces);
  if(key!==mpKey){mpKey=key;mpVal={blue:oneAway(S.pieces,'blue'),red:oneAway(S.pieces,'red')}}
  const g=ui.ghost,r=g&&check(g);
@@ -828,12 +844,12 @@ function render(){
  const v=view(),g=ui.ghost,st=g?check(g).status:'';
  const b=(a,t,c='',d=false,val='')=>`<button class="${c}" data-a="${a}" data-v="${val}" ${d?'disabled':''}>${t}</button>`;
  const chooseTxt=S.team?`${T[S.team]}: اختر القطعة التالية من المخزن`:'اختر القطعة من المخزن';
- const msg=g?.blackOwner?`⬛ ${T[g.blackOwner]}: اختر مكان المربع الأسود غير القابل للتكسير`:S.win?`فاز ${T[S.win.team]} 🏆`:{judge:'من أجاب؟',place:`${T[S.team]}: ضع القطعة`,hammer:`${T[S.team]}: اختر قطعة للخصم واكسرها`,choose:chooseTxt}[S.phase];
+ const msg=g?.blackOwner?`⬛ ${T[g.blackOwner]}: اختر مكان واتجاه الحفرة (2×3)`:S.win?`فاز ${T[S.win.team]} 🏆`:{ready:'المباراة جاهزة — اضغط «ابدأ» لكشف السؤال الأول',judge:'من أجاب؟',place:`${T[S.team]}: ضع القطعة`,hammer:`${T[S.team]}: اختر قطعة للخصم واكسرها`,choose:chooseTxt}[S.phase];
 
  let act='';
  if(g?.blackOwner){
   act=`<div class="dir-row">${['nl','nu','nd','nr'].map(k=>`<button class="dir-btn" data-a="${k}" aria-label="${k}">${ARROWS[k]}</button>`).join('')}</div>
-  <div class="row">${b('ok',st==='bad'?'موضع مرفوض':'⬛ تثبيت المربع الأسود',st==='bad'?'red':'blk-btn',st==='bad')}${b('cancel','إلغاء')}</div>`;
+  <div class="row">${b('rot','تدوير 90°')}${b('ok',st==='bad'?'موضع مرفوض':'⬛ تثبيت الحفرة',st==='bad'?'red':'blk-btn',st==='bad')}${b('cancel','إلغاء')}</div>`;
  }else if(g){
   act=`<div class="dir-row">${['nl','nu','nd','nr'].map(k=>`<button class="dir-btn" data-a="${k}" aria-label="${k}">${ARROWS[k]}</button>`).join('')}</div>
   <div class="row">${b('rot','تدوير 90°')}${b('ok',st==='ko'?'تأكيد الضربة القاضية':st==='bad'?'موضع مرفوض':'تأكيد الوضع',st==='bad'?'red':st==='ko'?'gold':'blue',st==='bad')}${g.move?b('cancel','إلغاء'):''}</div>`;
@@ -842,16 +858,18 @@ function render(){
  }else if(S.phase==='hammer'&&!S.win){
   const hasSmashable=S.pieces.some(p=>p.team!==S.team&&p.team!=='black'&&!p.locked);
   act=`<div class="row">${b('smash','🔨 تأكيد التكسير','red',!ui.pick)}${hasSmashable?'':b('skip','لا توجد قطع، تخطَّ')}</div>`;
+ }else if(S.phase==='ready'&&!S.win){
+  act=b('start','▶ ابدأ المباراة','start-btn');
  }
 
  const connTxt=linked?'<span style="color:#2f6f44">●</span> متصل':linking?'<span class="spin"></span> جاري الاتصال…':'○ إعادة الاتصال';
  const editBanner=ui.emEdit?`<div class="edit-bar"><span>⚠️ وضع تعديل اللوحة: المس قطعة لنقلها أو حذفها</span><button data-a="stopEdit">إنهاء</button></div>`:'';
- const blackBar=(S.blackOn&&!S.win&&!ui.emEdit&&!g?.blackOwner)?`<div class="blk-row">${b('useBlack',S.blackUsed?.blue?`✓ مربع ${esc(T.blue)}`:`⬛ مربع ${esc(T.blue)}`,'',!!S.blackUsed?.blue,'blue')}${b('useBlack',S.blackUsed?.red?`✓ مربع ${esc(T.red)}`:`⬛ مربع ${esc(T.red)}`,'',!!S.blackUsed?.red,'red')}</div>`:'';
+ const blackBar=(S.blackOn&&!S.win&&!ui.emEdit&&!g?.blackOwner)?`<div class="blk-row">${b('useBlack',S.blackUsed?.blue?`✓ حفرة ${esc(T.blue)}`:`⬛ حفرة ${esc(T.blue)}`,'',!!S.blackUsed?.blue,'blue')}${b('useBlack',S.blackUsed?.red?`✓ حفرة ${esc(T.red)}`:`⬛ حفرة ${esc(T.red)}`,'',!!S.blackUsed?.red,'red')}</div>`:'';
  const modal=ui.emModal?`<div class="modal-bg" data-bg="1"><div class="modal-box">
   <div class="modal-head"><b>⚙️ الإعدادات والتحكم الطارئ</b><button class="modal-close" data-a="closeEm">✕ إغلاق</button></div>
-  ${b('toggleBlack',S.blackOn?'⬛ ميزة المربع الأسود: مفعّلة ✓':'⬛ ميزة المربع الأسود: متوقفة',S.blackOn?'m-btn blk-btn':'m-btn')}
+  ${b('toggleBlack',S.blackOn?'⬛ ميزة الحفرة (2×3): مفعّلة ✓':'⬛ ميزة الحفرة (2×3): متوقفة',S.blackOn?'m-btn blk-btn':'m-btn')}
   ${b('names','✏️ أسماء الفريقين','m-btn')}
-  ${b('rechoose','🔄 تغيير اختيار القطعة','m-btn',!!S.win)}
+  ${b('rechoose','🔄 تغيير اختيار القطعة','m-btn',!!S.win||S.phase==='ready')}
   ${b('startEdit','✏️ نقل أو حذف قطعة من اللوحة','m-btn',!S.pieces.length||!!S.win)}
   ${b('new','🆕 لعبة جديدة (تصفير اللوحة)','m-btn blue')}
   ${b('resetScores','🏆 تصفير عدّاد الانتصارات','m-btn')}
@@ -1059,17 +1077,21 @@ function spawnConfetti(){
  }
 }
 
-function renderTVControls(code,statusMode,statusMsg,hasBoard){
- fxLayer.querySelectorAll('.conn,.tv-dock,.size-panel').forEach(el=>el.remove());
+function tvBarHTML(code,statusMode,statusMsg,hasBoard){
  const connHtml=`<div class="conn">${statusMode==='ok'?'<span style="color:#2f6f44">●</span>':statusMode==='wait'?'<span class="spin"></span>':'<span style="color:var(--red)">○</span>'} ${esc(statusMsg)} | <b>${code}</b></div>`;
  const dockHtml=`<div class="tv-dock">
   <button id="tvSndBtn" type="button">🔊 الصوت</button>
   ${hasBoard?'<button id="tvSizeBtn" type="button">⚙️ الأبعاد</button>':''}
   <button id="tvExitBtn" type="button" class="exit-btn">↩️ خروج</button>
  </div>`;
- fxLayer.insertAdjacentHTML('beforeend',connHtml+dockHtml);
+ return`<div id="tvBar">${dockHtml}${connHtml}</div>`;
+}
+
+function bindTVControls(hasBoard){
+ fxLayer.querySelectorAll('.size-panel').forEach(el=>el.remove());
  updateSndBtn();
- $('tvSndBtn').onclick=()=>{
+ const snd=$('tvSndBtn');
+ if(snd)snd.onclick=()=>{
   if(!soundUnlocked){
    soundMuted=false;unlockAudio();
    setTimeout(()=>{soundUnlocked=(AC?.state==='running');updateSndBtn();SFX.cdTick()},80);
@@ -1077,7 +1099,8 @@ function renderTVControls(code,statusMode,statusMsg,hasBoard){
    soundMuted=!soundMuted;updateSndBtn();if(!soundMuted)SFX.move();
   }
  };
- $('tvExitBtn').onclick=()=>exitToHome('هل تريد الخروج من شاشة العرض والعودة للشاشة الرئيسية؟');
+ const ex=$('tvExitBtn');
+ if(ex)ex.onclick=()=>exitToHome('هل تريد الخروج من شاشة العرض والعودة للشاشة الرئيسية؟');
  const sb=$('tvSizeBtn');
  if(sb)sb.onclick=()=>{sizePanelOpen=!sizePanelOpen;renderSizePanel()};
  if(hasBoard&&sizePanelOpen)renderSizePanel();
@@ -1126,21 +1149,21 @@ function display(){
  function draw(v,prev){
   const[sm,stxt]=statusInfo();
   if(!v){
-   app.innerHTML=`<div class="center">
+   app.innerHTML=`<div id="tvShell"><div id="tvWait"><div class="center">
     <h1>حروف تترس</h1>
     <div class="conn-banner ${sm==='ok'?'ok':sm==='err'?'warn':''}">${sm==='wait'?'<span class="spin"></span>':''}${esc(stxt)}</div>
     <p>${isHttp?'امسح الرمز بهاتف المدير للبدء':'تجربة محلية: افتح الملف على هاتف المدير وأدخل الكود'}</p>
     ${isHttp?'<div id="qr" class="card"></div>':''}
     <div class="big">${code}</div>
     ${hostState==='busy'?'<button id="tvNewCode" class="blue">توليد كود جديد فوراً</button>':''}
-   </div>`;
+   </div></div>${tvBarHTML(code,sm,stxt,false)}</div>`;
    if(isHttp){try{if(window.QRCode)new QRCode($('qr'),{text:getUrl(),width:170,height:170})}catch{}}
    const nb=$('tvNewCode');
    if(nb)nb.onclick=()=>{
     code=String(1000+Math.random()*9000|0);store(KEY+'-tv',code);
     unavailTries=0;hostState='init';host();draw(null);
    };
-   renderTVControls(code,sm,stxt,false);
+   bindTVControls(false);
    return;
   }
   if(v.names){T.blue=cleanName(v.names.blue)||T.blue;T.red=cleanName(v.names.red)||T.red}
@@ -1169,10 +1192,12 @@ function display(){
   const ansHtml=v.a?`<div class="tv-ans ${v.team==='red'?'red-ans':''}"><span class="tv-ans-who">✓ ${esc(T[v.team]||'الإجابة')}</span><div class="tv-ans-val">${esc(v.a)}</div></div>`:'';
   const qBody=v.cd
    ?`<div class="cd${v.cd==='جاهزين؟'?' cd-ready':''}">${esc(v.cd)}</div>`
-   :`<div class="q${qChanged?' q-anim':''}">${v.phase==='choose'?chooseTV:esc(v.q)}</div>${ansHtml}`;
+   :v.phase==='ready'
+    ?`<div class="ready-tv">🏁 استعدّوا…<br>بانتظار بدء المباراة</div>`
+    :`<div class="q${qChanged?' q-anim':''}">${v.phase==='choose'?chooseTV:esc(v.q)}</div>${ansHtml}`;
 
   const blueMP=!!v.mp?.blue,redMP=!!v.mp?.red;
-  app.innerHTML=`<div id="tvw"><div class="deco">حروف تترس</div><div id="stage"><div id="tv">
+  app.innerHTML=`<div id="tvShell"><div id="tvw"><div class="deco">حروف تترس</div><div id="stage"><div id="tv">
    <div class="frame">
     <i></i><div class="blue${blueMP?' mp':''}">↑ ${esc(T.blue)}</div><i></i>
     <div class="red${redMP?' mp':''}" title="${esc(T.red)}">${redMP?'⚡ خطوة!':'←'}</div>
@@ -1181,11 +1206,11 @@ function display(){
     <i></i><div class="blue${blueMP?' mp':''}">${blueMP?'⚡ على بُعد خطوة!':'↑ '+esc(T.blue)}</div><i></i>
    </div>
    <div class="side">${stockHTML(v,flips)}<div class="card info">${scoresHTML(v.scores,v.streak,v.blackOn,v.blackUsed)}<b class="rnd-lbl">الجولة ${v.round}</b><div class="big${letterChanged?' q-anim':''}">${v.letter}</div><div class="qbox">${qBody}</div></div></div>
-  </div></div><div class="deco">حروف تترس</div></div>
+  </div></div><div class="deco">حروف تترس</div></div>${tvBarHTML(code,sm,stxt,true)}</div>
   ${v.win?`<div class="over"><div class="${v.win.team}">🏆 فاز ${esc(T[v.win.team])}</div></div>`:''}`;
 
-  renderTVControls(code,sm,stxt,true);
-  fit();
+  bindTVControls(true);
+  fit();requestAnimationFrame(fit);
 
   /* بطاقة إحصائيات المباراة وقصاصات الورق عند الفوز */
   const wkey=v.win?v.gid+v.win.team:'';
