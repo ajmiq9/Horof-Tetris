@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حروف تترس</title>
- <meta name="app-version" content="6.2">
+ <meta name="app-version" content="6.3">
 <meta name="theme-color" content="#ece7de">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -258,13 +258,16 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
   const pre=document.getElementById('errTxt');
   pre.textContent=(pre.textContent?pre.textContent+'\n---\n':'')+msg;
  }
- window.addEventListener('error',e=>showErr((e.message||'Error')+'\nLine: '+e.lineno+':'+e.colno+(e.error?.stack?'\n'+e.error.stack:'')));
+window.addEventListener('error',e=>{
+ if((e.message==='Script error.'||!e.message)&&!e.lineno&&!e.colno)return;
+ showErr((e.message||'Error')+'\nLine: '+e.lineno+':'+e.colno+(e.error?.stack?'\n'+e.error.stack:''));
+});
  window.addEventListener('unhandledrejection',e=>showErr('Promise Error: '+(e.reason?.stack||e.reason)));
 })();
 </script>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
 <script>
 /* =========================================================================
    إعدادات الهوية والألوان (THEME_CONFIG)
