@@ -1039,12 +1039,10 @@ function playTVSounds(v,o){
  if(v.cd&&v.cd!==o?.cd)v.cd==='جاهزين؟'?SFX.move():SFX.cdTick();
  if(!o||o.gid!==v.gid)return;
  if(o.cd&&!v.cd&&v.phase==='judge')SFX.cdGo();
- const had=new Set(o.pieces.map(p=>p.id)),has=new Set(v.pieces.map(p=>p.id));
-const added=v.pieces.find(p=>!had.has(p.id));
+  const had=new Set(o.pieces.map(p=>p.id)),has=new Set(v.pieces.map(p=>p.id));
+ const added=v.pieces.find(p=>!had.has(p.id));
  if(!v.ghost&&o.pieces.some(p=>!has.has(p.id)))SFX.smash();
  else if(added)added.team==='black'?SFX.blackPlace():SFX.place();
- else if(v.ghost&&o.ghost&&String(v.ghost.cells)!==String(o.ghost.cells))v.ghost.status==='bad'?SFX.bad():SFX.move();
- }
  else if(v.ghost&&o.ghost&&String(v.ghost.cells)!==String(o.ghost.cells))v.ghost.status==='bad'?SFX.bad():SFX.move();
  if((o.phase==='choose'&&v.phase!=='choose')||v.stock.some((x,i)=>x.id!==o.stock[i]?.id)){
   setTimeout(()=>SFX.flip(),v.pieces.length!==o.pieces.length?240:0);
@@ -1052,7 +1050,6 @@ const added=v.pieces.find(p=>!had.has(p.id));
  if(['blue','red'].some(t=>v.mp?.[t]&&!o.mp?.[t])&&!v.win)SFX.matchPoint();
  if(v.win&&!o.win)SFX.win();
 }
-
 function spawnConfetti(){
  const c=THEME_CONFIG.colors,col=[c.blue,c.red,c.slot1,c.slot2,c.slot3,c.hammer];
  for(let i=0;i<65;i++){
