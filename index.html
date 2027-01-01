@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حروف تترس</title>
- <meta name="app-version" content="6.3">
+ <meta name="app-version" content="7.0">
 <meta name="theme-color" content="#ece7de">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,17 +17,17 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow:hidden;overscroll-behavior:none}
-body{font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+body{font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--onBg,var(--text));-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit}
 button{border:0;border-radius:12px;padding:12px;background:var(--card);color:var(--text);box-shadow:0 2px 5px #0002;font-weight:800;touch-action:manipulation;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,opacity .15s ease}
 button:active:not(:disabled){transform:scale(.96)}
 button:disabled{opacity:.4;cursor:default}
-.blue{background:var(--blue);color:#fff}
-.red{background:var(--red);color:#fff}
+.blue{background:var(--blue);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+.red{background:var(--red);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.22)}
 .gold{background:linear-gradient(135deg,var(--hammerBg1),var(--hammerBg2));color:var(--hammerText)}
 .blk-btn{background:var(--black);color:#fff}
 .blk-row{display:flex;gap:6px}
-.blk-row button{flex:1;padding:7px 8px;font-size:13px;background:#2d2a26;color:#fff;box-shadow:0 2px 6px #0002}
+.blk-row button{flex:1;padding:7px 8px;font-size:13px;background:var(--black);color:#fff;border:1px solid color-mix(in srgb,var(--onBg,var(--text)) 18%,transparent);box-shadow:0 2px 6px #0002}
 .blk-row button:disabled{background:var(--empty);color:var(--text);opacity:.65}
 .c.blk i{box-shadow:none!important}
 .c.blk.g i{outline-color:#fff!important;opacity:.86}
@@ -35,9 +35,9 @@ button:disabled{opacity:.4;cursor:default}
 .blk-dot.used{background:transparent;border:1.8px dashed rgba(255,255,255,.55);opacity:.48;box-shadow:none;position:relative}
 .blk-dot.used::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 42%,rgba(255,255,255,.8) 44% 56%,transparent 58%)}
 .start-btn{background:linear-gradient(135deg,#2f7d4b,#24633b);color:#fff;font-size:20px;padding:15px!important;box-shadow:0 5px 16px rgba(36,99,59,.32)}
-.card{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 4px 14px #0001}
+.card{background:var(--card);color:var(--text);border-radius:16px;padding:12px;box-shadow:0 4px 14px #0001}
 .row{display:flex;gap:8px}.row>*{flex:1}
-input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
+input,select{padding:10px;border-radius:10px;border:1px solid var(--board);background:var(--card);color:var(--text)}
 
 /* الإطار الرئيسي وتدوير الشاشة للوضع العرضي مع احترام حواف الآيباد والآيفون */
 #app,#fxLayer{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;container-type:size}
@@ -51,8 +51,8 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
 /* مؤشر جاري الاتصال المتحرك */
 .spin{display:inline-block;width:13px;height:13px;border:2.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .75s linear infinite;vertical-align:-2px;margin-left:5px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.conn-banner{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:99px;background:var(--card);box-shadow:0 3px 10px #0001;font-weight:800;font-size:14px}
-.conn-banner.ok{color:#2f6f44}
+.conn-banner{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:99px;background:var(--card);color:var(--text);box-shadow:0 3px 10px #0001;font-weight:800;font-size:14px}
+.conn-banner.ok{color:#3da35d}
 .conn-banner.warn{color:var(--red)}
 
 /* اللوحة والقطع المتصلة وملمس الطاولة */
@@ -63,7 +63,7 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
 .board.won .c.p:not(.win){opacity:.48;filter:saturate(.75)}
 .c{position:relative;min-width:0;min-height:0}
 .c i{position:absolute;inset:2px;background:var(--empty);border-radius:4px;z-index:1}
-.c:not(.p):not(.g) i{box-shadow:inset 0 2px 3px #0003,inset 0 -1px 0 #fff8}
+.c:not(.p):not(.g) i{box-shadow:inset 0 2px 3px #0003,inset 0 -1px 0 rgba(255,255,255,.26)}
 .c s{position:absolute;pointer-events:none;z-index:1;text-decoration:none}
 .c.p i,.c.p s{z-index:2}
 .c.g i{z-index:4;opacity:.82;outline:2px dashed var(--text);inset:2.5px!important;border-radius:6px!important}
@@ -132,11 +132,11 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
 /* المخزن وبطاقة المطرقة الذهبية النادرة */
 .stock{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0}
 .slot{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-around;color:#fff;border-radius:14px;padding:8px;border:4px solid transparent;font-weight:800;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
-.slot.on{border-color:var(--text);transform:scale(1.02);box-shadow:0 4px 12px #0002}
+.slot.on{border-color:var(--onBg,var(--text));transform:scale(1.02);box-shadow:0 4px 12px #0002}
 .slot.flip{animation:flipCard .55s ease-out}
 .slot.h{background:linear-gradient(135deg,var(--hammerBg1) 0%,var(--hammerBg2) 55%,var(--hammerBg3) 100%)!important;color:var(--hammerText);box-shadow:0 4px 14px color-mix(in srgb,var(--hammer) 45%,transparent),inset 0 0 0 2px rgba(255,250,228,.65)}
 .slot.h::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,252,235,.48),transparent);pointer-events:none;animation:hammerSheen 3.6s ease-in-out infinite}
-.slot.h.on{border-color:var(--text);box-shadow:0 6px 18px color-mix(in srgb,var(--hammer) 55%,transparent),inset 0 0 0 2px rgba(255,250,228,.85)}
+.slot.h.on{border-color:var(--onBg,var(--text));box-shadow:0 6px 18px color-mix(in srgb,var(--hammer) 55%,transparent),inset 0 0 0 2px rgba(255,250,228,.85)}
 .h-ico{position:relative;display:inline-flex;align-items:center;justify-content:center;font-size:clamp(22px,4.5cqh,38px);line-height:1;filter:drop-shadow(0 2px 3px #0004)}
 .h-ico small{position:absolute;top:-5px;right:-8px;font-size:45%;color:#fff8cc;text-shadow:0 0 6px #fff}
 .slot b{font-size:clamp(28px,5vh,64px);text-shadow:0 1px 2px #0002}
@@ -175,7 +175,7 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
 .tv-ans-val{font-size:clamp(18px,4.2cqh,44px);font-weight:800;color:var(--text);line-height:1.2}
 
 /* شريط التحكم والحالة السفلي المخصص لشاشة العرض (خارج منطقة اللوحة والسؤال تماماً) */
-#tvBar{flex:0 0 auto;direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 6px) calc(env(safe-area-inset-left,0px) + 10px);background:rgba(250,248,244,.92);border-top:1px solid var(--board);z-index:12}
+#tvBar{flex:0 0 auto;direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 6px) calc(env(safe-area-inset-left,0px) + 10px);background:var(--card);color:var(--text);border-top:1px solid var(--board);z-index:12}
 .conn{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px;white-space:nowrap}
 .tv-dock{display:flex;align-items:center;gap:6px;direction:rtl;flex-wrap:wrap}
 .tv-dock button{padding:6px 11px;font-size:13px;border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 1px 5px #0002;border:1px solid var(--empty)}
@@ -225,11 +225,19 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
 .edit-bar{background:var(--red);color:#fff;border-radius:12px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;box-shadow:0 4px 12px rgba(176,81,74,.35)}
 .edit-bar button{background:#fff;color:var(--red);padding:6px 12px;border-radius:8px;box-shadow:none}
 .modal-bg{position:fixed;inset:0;background:rgba(28,25,22,.58);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px;animation:boardFade .18s ease}
-.modal-box{width:min(420px,92%);background:var(--card);border-radius:18px;padding:14px;box-shadow:0 14px 40px #0005;direction:rtl;display:flex;flex-direction:column;gap:10px}
-.modal-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--empty);padding-bottom:8px}
+.modal-box{width:min(440px,94%);max-height:90cqh;overflow:auto;background:var(--card);color:var(--text);border-radius:18px;padding:14px;box-shadow:0 14px 40px #0005;direction:rtl;display:flex;flex-direction:column;gap:10px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--empty);padding-bottom:8px;flex-shrink:0}
 .modal-head b{font-size:18px}
 .modal-close{background:var(--empty);color:var(--text);padding:6px 12px;border-radius:10px;box-shadow:none}
-.modal-box .m-btn{width:100%;padding:12px;font-size:15px}
+.modal-box .m-btn{width:100%;padding:11px;font-size:15px;flex-shrink:0}
+.th-sec{display:flex;flex-direction:column;gap:7px;padding:9px;border-radius:12px;background:var(--empty);flex-shrink:0}
+.th-lbl{font-size:13px;font-weight:800;opacity:.85}
+.th-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.th-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px!important;font-size:13px;border:2px solid transparent;background:var(--card);color:var(--text);box-shadow:0 1px 4px #0001}
+.th-btn.full{grid-column:1 / -1}
+.th-btn.active{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 28%,transparent)}
+.th-dots{display:inline-flex;gap:3px;flex-shrink:0}
+.th-dots i{width:12px;height:12px;border-radius:50%;display:block;border:1px solid rgba(128,128,128,.35)}
 </style>
 </head>
 <body>
@@ -258,7 +266,7 @@ input,select{padding:10px;border-radius:10px;border:1px solid var(--empty)}
   const pre=document.getElementById('errTxt');
   pre.textContent=(pre.textContent?pre.textContent+'\n---\n':'')+msg;
  }
-window.addEventListener('error',e=>{
+ window.addEventListener('error',e=>{
  if((e.message==='Script error.'||!e.message)&&!e.lineno&&!e.colno)return;
  showErr((e.message||'Error')+'\nLine: '+e.lineno+':'+e.colno+(e.error?.stack?'\n'+e.error.stack:''));
 });
@@ -280,13 +288,14 @@ const THEME_CONFIG = {
   red:  'الفريق الأحمر'  // اسم الفريق الأفقي (من اليمين لليسار)
  },
 
- // 2) ألوان اللعبة الكاملة
+ // 2) ألوان الثيم الأساسي الافتراضي (الكلاسيكي الدافئ)
  colors: {
   bg:         '#ece7de', // لون خلفية الصفحة الرئيسية
   board:      '#cfc6b6', // لون خلفية وفواصل شبكة اللوحة 12×12
   empty:      '#e4ded2', // لون المربعات الفارغة داخل اللوحة
   card:       '#faf8f4', // لون البطاقات والأزرار البيضاء الدافئة
-  text:       '#2f2c28', // لون النصوص الأساسية وإطار البطاقة المختارة
+  text:       '#2f2c28', // لون النصوص داخل البطاقات
+  onBg:       '#2f2c28', // لون النصوص وإطار التحديد على الخلفية الرئيسية
   blue:       '#3d6590', // لون قطع وأزرار وإطار الفريق الأزرق
   red:        '#b0514a', // لون قطع وأزرار وإطار الفريق الأحمر
   slot1:      '#6f8260', // لون بطاقة المخزن رقم 1 (زيتوني)
@@ -301,13 +310,113 @@ const THEME_CONFIG = {
   black:      '#1e1c19'  // لون الحفرة غير القابلة للتكسير
  },
 
- // 3) إعدادات حجم خط السؤال في شاشة العرض
+ // 3) مكتبة الثيمات الخمسة (تغيّر الألوان فقط دون تعديل القواعد أو النسب)
+ themes: {
+  classic: {
+   name: 'الكلاسيكي (الأساسي)',
+   colors: null // يقرأ تلقائياً من THEME_CONFIG.colors أعلاه
+  },
+  royal: {
+   name: 'الملكي',
+   colors: {
+    bg:         '#182D27', // أخضر غابة داكن
+    board:      '#C9BFA9', // بيج حجري
+    empty:      '#EFE8D8', // عاجي حجري دافئ
+    card:       '#F5EFE2', // بطاقات عاجية فاخرة
+    text:       '#1D2C27', // نص أخضر داكن حاد
+    onBg:       '#F0E9DA', // نص وإطار عاجي على الخلفية الداكنة
+    blue:       '#315D4B', // أخضر زمردي
+    red:        '#A44742', // خمري
+    slot1:      '#527D82', // بترولي هادئ
+    slot2:      '#9A7440', // برونزي معتّق
+    slot3:      '#806B8E', // بنفسجي ملكي
+    slot4:      '#476385', // كحلي مطفي
+    hammer:     '#C5A04B', // ذهبي معتّق
+    hammerBg1:  '#DBB862',
+    hammerBg2:  '#B58F3A',
+    hammerBg3:  '#EDD082',
+    hammerText: '#fffdf5',
+    black:      '#131A17'
+   }
+  },
+  coastal: {
+   name: 'الساحلي',
+   colors: {
+    bg:         '#E9F0EC', // أبيض رملي منعش
+    board:      '#B8CBC6', // رمادي مائل للأخضر
+    empty:      '#E3ECE8', // مربعات ساحلية ناعمة
+    card:       '#F7F5ED', // كريمي رملي
+    text:       '#213537', // نص بحري عميق
+    onBg:       '#213537',
+    blue:       '#327D83', // تركوازي بحري
+    red:        '#D66D5D', // مرجاني
+    slot1:      '#769A80', // أخضر مريمية
+    slot2:      '#B89242', // رملي ذهبي دافئ
+    slot3:      '#7E83A6', // لافندر بحري
+    slot4:      '#557A9E', // أزرق سماوي هادئ
+    hammer:     '#D3A94D', // ذهبي شمسي
+    hammerBg1:  '#E5BE63',
+    hammerBg2:  '#C3973B',
+    hammerBg3:  '#F3D584',
+    hammerText: '#fffdf5',
+    black:      '#1E2728'
+   }
+  },
+  midnight: {
+   name: 'الليلي',
+   colors: {
+    bg:         '#141D2B', // كحلي عميق
+    board:      '#263449', // أزرق رمادي
+    empty:      '#354256', // مربعات ليلية واضحة
+    card:       '#1D293B', // بطاقات ليلية
+    text:       '#F1F5F9', // نص أبيض ثلجي
+    onBg:       '#F1F5F9',
+    blue:       '#42B7C5', // سماوي مضيء
+    red:        '#F07862', // مرجاني مضيء
+    slot1:      '#65A68B', // نعناعي داكن
+    slot2:      '#9B83C9', // بنفسجي ليلي
+    slot3:      '#4F78B5', // أزرق نيلي
+    slot4:      '#B5824A', // كهرماني دافئ
+    hammer:     '#E5B94F', // ذهبي كهربائي
+    hammerBg1:  '#F0C962',
+    hammerBg2:  '#CFA037',
+    hammerBg3:  '#F8DE8B',
+    hammerText: '#231B07',
+    black:      '#090E16'
+   }
+  },
+  candy: {
+   name: 'المرح',
+   colors: {
+    bg:         '#F6F1EB', // كريمي فاتح
+    board:      '#DED9D0', // رمادي دافئ
+    empty:      '#F2ECE4', // مربعات كريمية
+    card:       '#FFFDF9', // أبيض كريمي
+    text:       '#352F2C', // نص بني دافئ
+    onBg:       '#352F2C',
+    blue:       '#639F91', // نعناعي
+    red:        '#D66F83', // وردي توتي
+    slot1:      '#9785BB', // بنفسجي باستيل
+    slot2:      '#7198C2', // سماوي باستيل
+    slot3:      '#C48B54', // كراميل دافئ
+    slot4:      '#7FA368', // فستقي هادئ
+    hammer:     '#D6A84C', // أصفر زبدي
+    hammerBg1:  '#E6BC61',
+    hammerBg2:  '#C6963B',
+    hammerBg3:  '#F4D484',
+    hammerText: '#fffdf5',
+    black:      '#292524'
+   }
+  }
+ },
+
+ // 4) إعدادات حجم خط السؤال في شاشة العرض
  questionFont: {
   maxSize: 44, // أكبر حجم خط مسموح للسؤال (بالبكسل)
   scale:   0.82 // نسبة الحجم النهائي من المساحة
  },
 
- // 4) نسب ظهور القطع في المخزن (كلما زاد الرقم زاد ظهور القطعة)
+ // 5) نسب ظهور القطع في المخزن (كلما زاد الرقم زاد ظهور القطعة)
  weights: {
   I: 12, // العصا الطويلة (4 مربعات)
   O: 13, // المربع (2×2)
@@ -319,7 +428,7 @@ const THEME_CONFIG = {
   D: 12  // الدومينو (مربعان فقط)
  },
 
- // 5) إعدادات ميزة «الحفرة» غير القابلة للتكسير (تُفعَّل وتُوقَف من إعدادات المدير)
+ // 6) إعدادات ميزة «الحفرة» غير القابلة للتكسير (تُفعَّل وتُوقَف من إعدادات المدير)
  pit: {
   w: 3, // العرض (3 مربعات)
   h: 2  // الارتفاع (مربعان) — قابلة للتدوير 90° لتصبح 2×3
@@ -327,7 +436,18 @@ const THEME_CONFIG = {
 };
 /* ======================= نهاية إعدادات الهوية ======================= */
 
-Object.entries(THEME_CONFIG.colors).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v));
+THEME_CONFIG.themes.classic.colors={...THEME_CONFIG.colors};
+let activeThemeId='classic';
+function getThemeColors(id){return (THEME_CONFIG.themes[id]||THEME_CONFIG.themes.classic).colors}
+function applyTheme(id){
+ const tid=THEME_CONFIG.themes[id]?id:'classic';
+ activeThemeId=tid;
+ const cols=getThemeColors(tid);
+ Object.entries(cols).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v));
+ document.documentElement.dataset.theme=tid;
+ const tc=document.querySelector('meta[name="theme-color"]');
+ if(tc)tc.setAttribute('content',cols.bg);
+}
 const T={...THEME_CONFIG.teams},N=12,PRE='huroof-tetris-v1-',KEY='huroof-v1',NK=KEY+'-names',SK=KEY+'-size',OPTK=KEY+'-opts';
 const PEER_OPTS={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun2.l.google.com:19302'}]}};
 const LETTERS=[...'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'];
@@ -369,7 +489,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const cleanName=t=>String(t||'').replace(/[<>&"]/g,'').trim().slice(0,18);
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 Object.assign(T,load(NK)||{});
-const OPTS=Object.assign({blackOn:false},load(OPTK)||{});
+const OPTS=Object.assign({blackOn:false,theme:'classic'},load(OPTK)||{});
+applyTheme(OPTS.theme);
 function blackOff(){
  const w=Math.max(1,THEME_CONFIG.pit?.w||3),h=Math.max(1,THEME_CONFIG.pit?.h||2),cells=[];
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)cells.push([x,y]);
@@ -605,7 +726,7 @@ function newGame(resetScores=false){
  const prevScores=(!resetScores&&S?.scores)?copy(S.scores):{blue:0,red:0};
  const prevStreak=(!resetScores&&S)?streakNow():null;
  const stock=newStock();
- S={gid:uid(),pieces:[],stock,sel:Math.random()*4|0,round:1,count:0,phase:'ready',team:null,showQ:true,win:null,q:null,scores:prevScores,streak:prevStreak,t0:null,smashed:0,ko:false,blackOn:!!OPTS.blackOn,blackUsed:{blue:false,red:false}};
+ S={gid:uid(),pieces:[],stock,sel:Math.random()*4|0,round:1,count:0,phase:'ready',team:null,showQ:true,win:null,q:null,scores:prevScores,streak:prevStreak,t0:null,smashed:0,ko:false,blackOn:!!OPTS.blackOn,blackUsed:{blue:false,red:false},theme:OPTS.theme||'classic'};
  undo=[];redo=[];
  ui={ghost:null,pick:null,emModal:false,emEdit:false,cd:null,hideWin:false};
 }
@@ -697,16 +818,24 @@ const A={
   startCd();
  },
  win:t=>judge(t),
- change:()=>{if(S.phase==='judge'&&!S.win)commit(ask)},
- refresh:()=>commit(()=>{S.stock=newStock();if(S.phase!=='choose'&&S.phase!=='ready'){ask();S.phase='judge'}}),
+ change:()=>{
+  if(S.phase!=='judge'||S.win)return;
+  commit(ask,true);
+  if(S.q&&!S.q.none)startCd();else sync();
+ },
+ refresh:()=>{
+  let needCd=false;
+  commit(()=>{S.stock=newStock();if(S.phase!=='choose'&&S.phase!=='ready'){ask();S.phase='judge';needCd=true}},true);
+  if(needCd&&S.q&&!S.q.none)startCd();else sync();
+ },
  showq:()=>{S.showQ=!S.showQ;sync()},
  slot:i=>{if(S.phase!=='choose'||S.win)return;ui.emEdit=false;commit(()=>{S.sel=+i;S.phase='judge';ask()},true);startCd()},
  rot:()=>{ui.ghost.off=rotate(ui.ghost.off);sync()},
  ok:confirmGhost,smash,
  skip:()=>commit(()=>finishTurn(true)),
  cancel:()=>{ui.ghost=ui.pick=null;ui.emEdit=false;if(S.phase==='place'&&!S.win)ui.ghost=makeGhost();sync()},
- undo:()=>{if(undo.length){stopCd();ui.emEdit=ui.emModal=ui.hideWin=false;redo.push(snap());S=undo.pop();if(!S.scores)S.scores={blue:0,red:0};if(!S.blackUsed)S.blackUsed={blue:false,red:false};S.blackOn=!!OPTS.blackOn;restore()}},
- redo:()=>{if(redo.length){stopCd();ui.emEdit=ui.emModal=ui.hideWin=false;undo.push(snap());S=redo.pop();if(!S.scores)S.scores={blue:0,red:0};if(!S.blackUsed)S.blackUsed={blue:false,red:false};S.blackOn=!!OPTS.blackOn;restore()}},
+ undo:()=>{if(undo.length){stopCd();ui.emEdit=ui.emModal=ui.hideWin=false;redo.push(snap());S=undo.pop();if(!S.scores)S.scores={blue:0,red:0};if(!S.blackUsed)S.blackUsed={blue:false,red:false};S.blackOn=!!OPTS.blackOn;S.theme=OPTS.theme||'classic';restore()}},
+ redo:()=>{if(redo.length){stopCd();ui.emEdit=ui.emModal=ui.hideWin=false;undo.push(snap());S=redo.pop();if(!S.scores)S.scores={blue:0,red:0};if(!S.blackUsed)S.blackUsed={blue:false,red:false};S.blackOn=!!OPTS.blackOn;S.theme=OPTS.theme||'classic';restore()}},
  openEm:()=>{ui.emModal=true;render()},
  closeEm:()=>{ui.emModal=false;render()},
  closeWin:()=>{ui.hideWin=true;render()},
@@ -719,6 +848,13 @@ const A={
   S.blackOn=OPTS.blackOn;
   if(!S.blackUsed)S.blackUsed={blue:false,red:false};
   if(!S.blackOn&&ui.ghost?.blackOwner){ui.ghost=S.phase==='place'&&!S.win?makeGhost():null}
+  sync();
+ },
+ setTheme:id=>{
+  if(!THEME_CONFIG.themes[id])return;
+  OPTS.theme=id;store(OPTK,OPTS);
+  S.theme=id;
+  applyTheme(id);
   sync();
  },
  useBlack:team=>{
@@ -827,6 +963,7 @@ function view(){
   stock:S.stock,sel:S.sel,round:S.round,phase:S.phase,team:S.team,win:S.win,
   scores:S.scores||{blue:0,red:0},streak:streakNow(),
   blackOn:!!S.blackOn,blackUsed:S.blackUsed||{blue:false,red:false},
+  theme:S.theme||OPTS.theme||'classic',
   mp:S.win?{}:mpVal,
   names:{blue:T.blue,red:T.red},
   stats:{dur:S.dur||0,rounds:Math.max(1,S.round-1),smashed:S.smashed||0,ko:!!S.ko},
@@ -865,11 +1002,17 @@ function render(){
   act=b('start','▶ ابدأ المباراة','start-btn');
  }
 
- const connTxt=linked?'<span style="color:#2f6f44">●</span> متصل':linking?'<span class="spin"></span> جاري الاتصال…':'○ إعادة الاتصال';
+ const connTxt=linked?'<span style="color:#3da35d">●</span> متصل':linking?'<span class="spin"></span> جاري الاتصال…':'○ إعادة الاتصال';
  const editBanner=ui.emEdit?`<div class="edit-bar"><span>⚠️ وضع تعديل اللوحة: المس قطعة لنقلها أو حذفها</span><button data-a="stopEdit">إنهاء</button></div>`:'';
  const blackBar=(S.blackOn&&!S.win&&!ui.emEdit&&!g?.blackOwner)?`<div class="blk-row">${b('useBlack',S.blackUsed?.blue?`✓ حفرة ${esc(T.blue)}`:`⬛ حفرة ${esc(T.blue)}`,'',!!S.blackUsed?.blue,'blue')}${b('useBlack',S.blackUsed?.red?`✓ حفرة ${esc(T.red)}`:`⬛ حفرة ${esc(T.red)}`,'',!!S.blackUsed?.red,'red')}</div>`:'';
+ const curTh=S.theme||OPTS.theme||'classic';
+ const themePicker=`<div class="th-sec"><div class="th-lbl">🎨 ثيم الألوان (يتغيّر على الشاشتين)</div><div class="th-grid">${Object.entries(THEME_CONFIG.themes).map(([id,th],idx)=>{
+  const c=th.colors;
+  return`<button type="button" class="th-btn${idx===0?' full':''}${curTh===id?' active':''}" data-a="setTheme" data-v="${id}"><span>${curTh===id?'✓ ':''}${esc(th.name)}</span><span class="th-dots"><i style="background:${c.bg}"></i><i style="background:${c.blue}"></i><i style="background:${c.red}"></i><i style="background:${c.hammer}"></i></span></button>`;
+ }).join('')}</div></div>`;
  const modal=ui.emModal?`<div class="modal-bg" data-bg="1"><div class="modal-box">
   <div class="modal-head"><b>⚙️ الإعدادات والتحكم الطارئ</b><button class="modal-close" data-a="closeEm">✕ إغلاق</button></div>
+  ${themePicker}
   ${b('toggleBlack',S.blackOn?'⬛ ميزة الحفرة (2×3): مفعّلة ✓':'⬛ ميزة الحفرة (2×3): متوقفة',S.blackOn?'m-btn blk-btn':'m-btn')}
   ${b('names','✏️ أسماء الفريقين','m-btn')}
   ${b('rechoose','🔄 تغيير اختيار القطعة','m-btn',!!S.win||S.phase==='ready')}
@@ -984,6 +1127,8 @@ async function manager(code,forceFresh=false){
   if(!S.scores)S.scores={blue:0,red:0};
   if(S.blackOn===undefined)S.blackOn=!!OPTS.blackOn;else{OPTS.blackOn=!!S.blackOn;store(OPTK,OPTS)}
   if(!S.blackUsed)S.blackUsed={blue:false,red:false};
+  if(S.theme&&THEME_CONFIG.themes[S.theme]){OPTS.theme=S.theme;store(OPTK,OPTS)}else{S.theme=OPTS.theme||'classic'}
+  applyTheme(S.theme);
   ui={ghost:null,pick:null,emModal:false,emEdit:false,cd:null,hideWin:false};
   if(S.phase==='place'&&!S.win)ui.ghost=makeGhost();
  }else{
@@ -1072,7 +1217,7 @@ function playTVSounds(v,o){
  if(v.win&&!o.win)SFX.win();
 }
 function spawnConfetti(){
- const c=THEME_CONFIG.colors,col=[c.blue,c.red,c.slot1,c.slot2,c.slot3,c.hammer];
+ const c=getThemeColors(activeThemeId),col=[c.blue,c.red,c.slot1,c.slot2,c.slot3,c.hammer];
  for(let i=0;i<65;i++){
   const e=document.createElement('i');e.className='conf';
   e.style.cssText=`left:${Math.random()*100}%;background:${col[i%6]};animation-delay:${Math.random()*.9}s;animation-duration:${2.2+Math.random()*1.8}s`;
@@ -1081,7 +1226,7 @@ function spawnConfetti(){
 }
 
 function tvBarHTML(code,statusMode,statusMsg,hasBoard){
- const connHtml=`<div class="conn">${statusMode==='ok'?'<span style="color:#2f6f44">●</span>':statusMode==='wait'?'<span class="spin"></span>':'<span style="color:var(--red)">○</span>'} ${esc(statusMsg)} | <b>${code}</b></div>`;
+ const connHtml=`<div class="conn">${statusMode==='ok'?'<span style="color:#3da35d">●</span>':statusMode==='wait'?'<span class="spin"></span>':'<span style="color:var(--red)">○</span>'} ${esc(statusMsg)} | <b>${code}</b></div>`;
  const dockHtml=`<div class="tv-dock">
   <button id="tvSndBtn" type="button">🔊 الصوت</button>
   ${hasBoard?'<button id="tvSizeBtn" type="button">⚙️ الأبعاد</button>':''}
@@ -1137,6 +1282,7 @@ function display(){
  fxLayer.innerHTML='';document.body.classList.remove('has-stats');
  let code=load(KEY+'-tv')||String(1000+Math.random()*9000|0);
  let last=load(KEY+'-view'),hostState='init',unavailTries=0;
+ applyTheme(last?.theme||load(KEY+'-tv-theme')||OPTS.theme||'classic');
  store(KEY+'-tv',code);
  try{if(location.protocol.startsWith('http'))history.replaceState(null,'','?tv')}catch{}
  const isHttp=location.protocol.startsWith('http');
@@ -1169,6 +1315,7 @@ function display(){
    bindTVControls(false);
    return;
   }
+  if(v.theme&&v.theme!==activeThemeId){applyTheme(v.theme);store(KEY+'-tv-theme',v.theme)}
   if(v.names){T.blue=cleanName(v.names.blue)||T.blue;T.red=cleanName(v.names.red)||T.red}
   const sameGame=Boolean(prev&&prev.gid&&v.gid&&prev.gid===v.gid);
   const fx={fresh:new Set(),gone:{},hammerAt:null,shake:false,reset:Boolean(prev&&!sameGame)};
