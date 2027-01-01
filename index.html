@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حروف تترس</title>
+ <meta name="app-version" content="6.1">
 <meta name="theme-color" content="#ece7de">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1039,10 +1040,10 @@ function playTVSounds(v,o){
  if(!o||o.gid!==v.gid)return;
  if(o.cd&&!v.cd&&v.phase==='judge')SFX.cdGo();
  const had=new Set(o.pieces.map(p=>p.id)),has=new Set(v.pieces.map(p=>p.id));
+const added=v.pieces.find(p=>!had.has(p.id));
  if(!v.ghost&&o.pieces.some(p=>!has.has(p.id)))SFX.smash();
- else{
-  const added=v.pieces.find(p=>!had.has(p.id));
-  if(added)added.team==='black'?SFX.blackPlace():SFX.place();
+ else if(added)added.team==='black'?SFX.blackPlace():SFX.place();
+ else if(v.ghost&&o.ghost&&String(v.ghost.cells)!==String(o.ghost.cells))v.ghost.status==='bad'?SFX.bad():SFX.move();
  }
  else if(v.ghost&&o.ghost&&String(v.ghost.cells)!==String(o.ghost.cells))v.ghost.status==='bad'?SFX.bad():SFX.move();
  if((o.phase==='choose'&&v.phase!=='choose')||v.stock.some((x,i)=>x.id!==o.stock[i]?.id)){
@@ -1330,7 +1331,10 @@ function askMgr(fromQR){
 
 function showHome(){
  isMgr=isTV=false;fxLayer.innerHTML='';document.body.classList.remove('has-stats');
- app.innerHTML='<div class="center"><h1>حروف تترس</h1><button id="bt" class="blue">شاشة العرض (التلفزيون / الآيباد)</button><input id="rc" inputmode="numeric" maxlength="4" placeholder="كود الجلسة للمدير"><button id="bm" class="red">لوحة تحكم المدير (الهاتف)</button></div>';
+ const ver=document.querySelector('meta[name="app-version"]')?.content||'1.0';
+ const lm=new Date(document.lastModified);
+ const mod=isNaN(lm)?'':` • ${lm.getDate()}/${lm.getMonth()+1} - ${String(lm.getHours()).padStart(2,'0')}:${String(lm.getMinutes()).padStart(2,'0')}`;
+ app.innerHTML=`<div class="center"><h1>حروف تترس</h1><button id="bt" class="blue">شاشة العرض (التلفزيون / الآيباد)</button><input id="rc" inputmode="numeric" maxlength="4" placeholder="كود الجلسة للمدير"><button id="bm" class="red">لوحة تحكم المدير (الهاتف)</button><small style="opacity:.55;margin-top:8px;font-weight:700">الإصدار ${esc(ver)}${mod}</small></div>`;
  $('bt').onclick=askTV;
  $('bm').onclick=()=>askMgr();
 }
