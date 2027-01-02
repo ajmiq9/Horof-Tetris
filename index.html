@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>حروف تترس</title>
-<meta name="app-version" content="8.0">
+<meta name="app-version" content="8.1">
 <meta name="theme-color" content="#ece7de">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,13 +58,14 @@ input,select{padding:10px;border-radius:10px;border:1.5px solid var(--board);bac
 input:focus{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 22%,transparent)}
 
 /* الإطار الرئيسي وتدوير الشاشة المستقر (بدون اهتزاز مع قفل التدوير أو لوحة المفاتيح) */
-#app,#fxLayer,#dlgLayer{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h)}
+#app,#fxLayer,#emLayer,#dlgLayer{position:fixed;top:0;left:0;width:var(--app-w);height:var(--app-h)}
 #app,#fxLayer{container-type:size}
 #app{overflow:auto;overscroll-behavior:none;background:var(--bg);-webkit-overflow-scrolling:touch}
 #app.app-lock{overflow:hidden!important;touch-action:none}
 #fxLayer{pointer-events:none;overflow:hidden;z-index:20}
+#emLayer{pointer-events:none;overflow:hidden;z-index:60}
 #dlgLayer{pointer-events:none;overflow:hidden;z-index:100}
-html.is-portrait #app,html.is-portrait #fxLayer,html.is-portrait #dlgLayer{transform-origin:0 0;transform:translateX(var(--phys-w)) rotate(90deg)}
+html.is-portrait #app,html.is-portrait #fxLayer,html.is-portrait #emLayer,html.is-portrait #dlgLayer{transform-origin:0 0;transform:translateX(var(--phys-w)) rotate(90deg)}
 
 .center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(var(--safe-t) + 14px) calc(var(--safe-r) + 16px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 16px);text-align:center}
 
@@ -279,6 +280,7 @@ html.is-portrait #app,html.is-portrait #fxLayer,html.is-portrait #dlgLayer{trans
 <body>
 <div id="app"></div>
 <div id="fxLayer"></div>
+<div id="emLayer"></div>
 <div id="dlgLayer"></div>
 
 <!-- صندوق التقاط وعرض الأخطاء البرمجية -->
@@ -665,7 +667,7 @@ const FALLBACK=`أ~عاصمة اليونان=أثينا|حيوان يلقب بم
 let BANK={};
 FALLBACK.split('\n').forEach(l=>{const[k,v]=l.split('~');BANK[k]=v.split('|').map((x,i)=>{const[q,a]=x.split('=');return{id:'f-'+k+i,q,a,level:1}})});
 
-const $=id=>document.getElementById(id),app=$('app'),fxLayer=$('fxLayer'),dlgLayer=$('dlgLayer');
+const $=id=>document.getElementById(id),app=$('app'),fxLayer=$('fxLayer'),emLayer=$('emLayer'),dlgLayer=$('dlgLayer');
 const rnd=a=>a[Math.random()*a.length|0],copy=o=>JSON.parse(JSON.stringify(o)),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cleanName=t=>String(t||'').replace(/[<>&"]/g,'').trim().slice(0,18);
@@ -1198,7 +1200,7 @@ async function exitToHome(askText){
  try{a?.destroy()}catch{}
  try{b?.destroy()}catch{}
  isMgr=isTV=linked=linking=false;
- fxLayer.innerHTML='';document.body.classList.remove('has-stats');
+ fxLayer.innerHTML='';emLayer.innerHTML='';document.body.classList.remove('has-stats');
  try{if(location.protocol.startsWith('http'))history.replaceState(null,'',location.pathname)}catch{}
  showHome();
 }
@@ -1229,8 +1231,8 @@ const A={
  cancel:()=>{ui.ghost=ui.pick=null;ui.emEdit=false;if(S.phase==='place'&&!S.win)ui.ghost=makeGhost();sync()},
  undo:()=>{if(undo.length){stopCd();ui.emEdit=ui.emModal=ui.hideWin=false;redo.push(snap());S=undo.pop();if(!S.scores)S.scores={blue:0,red:0};if(!S.blackUsed)S.blackUsed={blue:false,red:false};S.blackOn=!!OPTS.blackOn;S.theme=OPTS.theme||'classic';if(!GAME_CONFIG.difficulty[S.diff])S.diff=OPTS.diff||2;restore()}},
  redo:()=>{if(redo.length){stopCd();ui.emEdit=ui.emModal=ui.hideWin=false;undo.push(snap());S=redo.pop();if(!S.scores)S.scores={blue:0,red:0};if(!S.blackUsed)S.blackUsed={blue:false,red:false};S.blackOn=!!OPTS.blackOn;S.theme=OPTS.theme||'classic';if(!GAME_CONFIG.difficulty[S.diff])S.diff=OPTS.diff||2;restore()}},
- openEm:()=>{ui.emModal=true;render()},
- closeEm:()=>{ui.emModal=false;render()},
+ openEm:()=>{ui.emModal=true;renderEm()},
+ closeEm:()=>{ui.emModal=false;renderEm()},
  closeWin:()=>{ui.hideWin=true;render()},
  rechoose:()=>{ui.emModal=ui.emEdit=false;commit(()=>{S.phase='choose';S.q=null})},
  startEdit:()=>{ui.emModal=false;ui.emEdit=true;ui.ghost=null;ui.pick=null;sync()},
@@ -1265,7 +1267,7 @@ const A={
  },
  move:()=>{const p=S.pieces.find(p=>p.id===ui.pick),x=Math.min(...p.cells.map(c=>c[0])),y=Math.min(...p.cells.map(c=>c[1]));ui.ghost={off:p.cells.map(c=>[c[0]-x,c[1]-y]),x,y,team:p.team,move:p.id};ui.pick=null;sync()},
  names:async()=>{
-  ui.emModal=false;render();
+  ui.emModal=false;renderEm();
   const res=await uiNamesModal();
   if(!res)return;
   T.blue=res.blue;T.red=res.red;
@@ -1441,24 +1443,6 @@ function render(){
  const connTxt=linked?'<span style="color:#3da35d">●</span> متصل':linking?'<span class="spin"></span> جاري الاتصال…':'○ إعادة الاتصال';
  const editBanner=ui.emEdit?`<div class="edit-bar"><span>⚠️ وضع تعديل اللوحة: المس قطعة لنقلها أو حذفها</span><button type="button" data-a="stopEdit">إنهاء</button></div>`:'';
  const blackBar=(S.blackOn&&!S.win&&!ui.emEdit&&!g?.blackOwner)?`<div class="blk-row">${b('useBlack',S.blackUsed?.blue?`✓ حفرة ${esc(T.blue)}`:`⬛ حفرة ${esc(T.blue)}`,'',!!S.blackUsed?.blue,'blue')}${b('useBlack',S.blackUsed?.red?`✓ حفرة ${esc(T.red)}`:`⬛ حفرة ${esc(T.red)}`,'',!!S.blackUsed?.red,'red')}</div>`:'';
- const curTh=S.theme||OPTS.theme||'classic';
- const themePicker=`<div class="th-sec"><div class="th-lbl">🎨 ثيم الألوان (يتغيّر على الشاشتين)</div><div class="th-grid">${Object.entries(THEME_CONFIG.themes).map(([id,th],idx)=>{
-  const c=th.colors;
-  return`<button type="button" class="th-btn${idx===0?' full':''}${curTh===id?' active':''}" data-a="setTheme" data-v="${id}"><span>${curTh===id?'✓ ':''}${esc(th.name)}</span><span class="th-dots"><i style="background:${c.bg}"></i><i style="background:${c.blue}"></i><i style="background:${c.red}"></i><i style="background:${c.hammer}"></i></span></button>`;
- }).join('')}</div></div>`;
- const modal=ui.emModal?`<div class="modal-bg" data-bg="1"><div class="modal-box">
-  <div class="modal-head"><b>⚙️ الإعدادات والتحكم الطارئ</b><button type="button" class="modal-close" data-a="closeEm">✕ إغلاق</button></div>
-  ${diffPickerHTML(S.diff,true)}
-  ${themePicker}
-  ${b('toggleBlack',S.blackOn?`⬛ ميزة الحفرة (${pitLabel}): مفعّلة ✓`:`⬛ ميزة الحفرة (${pitLabel}): متوقفة`,S.blackOn?'m-btn blk-btn':'m-btn')}
-  ${b('names','✏️ أسماء الفريقين','m-btn')}
-  ${b('rechoose','🔄 تغيير اختيار القطعة','m-btn',!!S.win||S.phase==='ready')}
-  ${b('startEdit','✏️ نقل أو حذف قطعة من اللوحة','m-btn',!S.pieces.length||!!S.win)}
-  ${b('new','🆕 لعبة جديدة (تصفير اللوحة)','m-btn blue')}
-  ${b('resetScores','🏆 تصفير عدّاد الانتصارات','m-btn')}
-  ${b('reset',`♻️ تصفير سجل الأسئلة (${used.length})`,'m-btn red')}
-  ${b('exit','↩️ الخروج للشاشة الرئيسية','m-btn')}
- </div></div>`:'';
  const winModal=S.win&&!ui.hideWin?`<div class="modal-bg"><div class="modal-box">
   <h2 style="text-align:center;color:var(--${S.win.team})">🏆 فاز ${esc(T[S.win.team])}</h2>
   ${b('again','لعبة جديدة','blue m-btn')}
@@ -1485,9 +1469,45 @@ function render(){
   <div class="row">${b('change','تغيير السؤال','',S.phase!=='judge'||!!S.win)}${b('refresh','تحديث المخزن','',!!S.win)}${b('showq',S.showQ?'إخفاء السؤال':'إظهار السؤال')}</div>
   ${stockHTML(v)}
   <div class="row">${b('undo','تراجع','',!undo.length)}${b('redo','إعادة','',!redo.length)}${b('openEm','⚙️ تحكم طارئ',ui.emEdit?'red':'')}</div>
- </div></div>${modal}${winModal}`;
+ </div></div>${winModal}`;
  app.scrollTop=0;app.scrollLeft=0;
  const mc=document.querySelector('.mc');if(mc)mc.scrollTop=top;
+ renderEm();
+}
+
+function renderEm(){
+ if(!isMgr||!ui.emModal){emLayer.innerHTML='';return}
+ const b=(a,t,c='',d=false,val='')=>`<button type="button" class="${c}" data-a="${a}" data-v="${val}" ${d?'disabled':''}>${t}</button>`;
+ const pitLabel=`${GAME_CONFIG.pit?.h||2}×${GAME_CONFIG.pit?.w||3}`;
+ const curTh=S.theme||OPTS.theme||'classic';
+ const themePicker=`<div class="th-sec"><div class="th-lbl">🎨 ثيم الألوان (يتغيّر على الشاشتين)</div><div class="th-grid">${Object.entries(THEME_CONFIG.themes).map(([id,th],idx)=>{
+  const c=th.colors;
+  return`<button type="button" class="th-btn${idx===0?' full':''}${curTh===id?' active':''}" data-a="setTheme" data-v="${id}"><span>${curTh===id?'✓ ':''}${esc(th.name)}</span><span class="th-dots"><i style="background:${c.bg}"></i><i style="background:${c.blue}"></i><i style="background:${c.red}"></i><i style="background:${c.hammer}"></i></span></button>`;
+ }).join('')}</div></div>`;
+ const inner=`<div class="modal-head"><b>⚙️ الإعدادات والتحكم الطارئ</b><button type="button" class="modal-close" data-a="closeEm">✕ إغلاق</button></div>
+  ${diffPickerHTML(S.diff,true)}
+  ${themePicker}
+  ${b('toggleBlack',S.blackOn?`⬛ ميزة الحفرة (${pitLabel}): مفعّلة ✓`:`⬛ ميزة الحفرة (${pitLabel}): متوقفة`,S.blackOn?'m-btn blk-btn':'m-btn')}
+  ${b('names','✏️ أسماء الفريقين','m-btn')}
+  ${b('rechoose','🔄 تغيير اختيار القطعة','m-btn',!!S.win||S.phase==='ready')}
+  ${b('startEdit','✏️ نقل أو حذف قطعة من اللوحة','m-btn',!S.pieces.length||!!S.win)}
+  ${b('new','🆕 لعبة جديدة (تصفير اللوحة)','m-btn blue')}
+  ${b('resetScores','🏆 تصفير عدّاد الانتصارات','m-btn')}
+  ${b('reset',`♻️ تصفير سجل الأسئلة (${used.length})`,'m-btn red')}
+  ${b('exit','↩️ الخروج للشاشة الرئيسية','m-btn')}`;
+ const box=emLayer.querySelector('.modal-box');
+ if(box){
+  if(box.dataset.h!==inner){
+   const st=box.scrollTop;
+   box.innerHTML=inner;
+   box.dataset.h=inner;
+   box.scrollTop=st;
+  }
+ }else{
+  emLayer.innerHTML=`<div class="modal-bg" data-bg="1"><div class="modal-box">${inner}</div></div>`;
+  const nb=emLayer.querySelector('.modal-box');
+  if(nb)nb.dataset.h=inner;
+ }
 }
 
 document.addEventListener('click',e=>{
@@ -1501,6 +1521,10 @@ document.addEventListener('click',e=>{
 });
 
 /* ================= اتصال المدير ================= */
+function updateConnBtn(){
+ const btn=document.querySelector('.conn-btn');
+ if(btn)btn.innerHTML=linked?'<span style="color:#3da35d">●</span> متصل':linking?'<span class="spin"></span> جاري الاتصال…':'○ إعادة الاتصال';
+}
 function connect(force){
  if(!isMgr||!room||typeof Peer==='undefined')return;
  clearTimeout(mgrTimer);
@@ -1512,20 +1536,20 @@ function connect(force){
   p.on('error',e=>{
    if(p!==peer)return;
    if(e.type==='peer-unavailable'){
-    linked=false;linking=true;render();
+    linked=false;linking=true;updateConnBtn();
     clearTimeout(mgrTimer);mgrTimer=setTimeout(()=>dial(),2500);
    }else retry(p);
   });
   p.on('disconnected',()=>{if(p===peer&&!p.destroyed){try{p.reconnect()}catch{retry(p)}}});
   mgrTimer=setTimeout(()=>retry(p),10000);
-  render();
+  updateConnBtn();
  }else if(peer.open){
   dial();
  }
 }
 function retry(p){
  if(!isMgr||p!==peer)return;
- linked=false;linking=true;render();
+ linked=false;linking=true;updateConnBtn();
  clearTimeout(mgrTimer);mgrTimer=setTimeout(()=>connect(true),3000);
 }
 function dial(){
@@ -1533,7 +1557,7 @@ function dial(){
  const p=peer;
  try{conn?.close()}catch{}
  const c=conn=p.connect(PRE+room,{reliable:true});
- linking=true;render();
+ linking=true;updateConnBtn();
  c.on('open',()=>{
   if(c!==conn)return;
   clearTimeout(mgrTimer);linked=true;linking=false;seen=Date.now();
@@ -1545,14 +1569,14 @@ function dial(){
   seen=Date.now();beat=true;
   if(msg?.hello)sync();
  });
- c.on('close',()=>{if(c===conn){linked=false;linking=true;render();clearTimeout(mgrTimer);mgrTimer=setTimeout(()=>dial(),2000)}});
+ c.on('close',()=>{if(c===conn){linked=false;linking=true;updateConnBtn();clearTimeout(mgrTimer);mgrTimer=setTimeout(()=>dial(),2000)}});
  c.on('error',()=>{if(c===conn){linked=false;clearTimeout(mgrTimer);mgrTimer=setTimeout(()=>dial(),2500)}});
  clearTimeout(mgrTimer);
  mgrTimer=setTimeout(()=>{if(c===conn&&!c.open)dial()},5500);
 }
 
 async function manager(code,forceFresh=false){
- isMgr=true;isTV=false;fxLayer.innerHTML='';document.body.classList.remove('has-stats');
+ isMgr=true;isTV=false;fxLayer.innerHTML='';emLayer.innerHTML='';document.body.classList.remove('has-stats');
  setAppLock(false);syncViewport();
  app.innerHTML='<div class="center"><div class="conn-banner"><span class="spin"></span> جارٍ تحميل بنك الأسئلة…</div></div>';
  try{
@@ -1730,7 +1754,7 @@ function renderSizePanel(){
 
 function display(){
  isTV=true;isMgr=false;tvPrev=null;cardKey='';clearTimeout(cardTimer);cardEl?.remove();
- fxLayer.innerHTML='';document.body.classList.remove('has-stats');
+ fxLayer.innerHTML='';emLayer.innerHTML='';document.body.classList.remove('has-stats');
  setAppLock(true);syncViewport();
  let code=load(KEY+'-tv')||String(1000+Math.random()*9000|0);
  let last=load(KEY+'-view'),hostState='init',unavailTries=0;
@@ -1966,7 +1990,7 @@ function askMgr(fromQR){
 }
 
 function showHome(){
- isMgr=isTV=false;fxLayer.innerHTML='';document.body.classList.remove('has-stats');
+ isMgr=isTV=false;fxLayer.innerHTML='';emLayer.innerHTML='';document.body.classList.remove('has-stats');
  setAppLock(false);syncViewport();
  const ver=document.querySelector('meta[name="app-version"]')?.content||'1.0';
  const lm=new Date(document.lastModified);
