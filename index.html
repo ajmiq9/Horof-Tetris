@@ -343,6 +343,7 @@ const GAME_CONFIG = {
    إعدادات الهوية والألوان (THEME_CONFIG)
    عدّل أي اسم أو كود لون هنا مباشرة ليتغير في شاشة العرض ولوحة المدير معاً
    ========================================================================= */
+
 const THEME_CONFIG = {
  // 1) أسماء الفريقين الافتراضية
  teams: {
@@ -372,12 +373,16 @@ const THEME_CONFIG = {
   black:      '#1e1c19'  // لون الحفرة غير القابلة للتكسير
  },
 
- // 3) مكتبة الثيمات الخمسة (تغيّر الألوان فقط دون تعديل القواعد أو النسب)
+ // 3) مكتبة الثيمات (تغيّر الألوان فقط دون تعديل القواعد أو النسب)
  themes: {
+
+  // الثيم الأساسي
   classic: {
    name: 'الكلاسيكي (الأساسي)',
    colors: null // يقرأ تلقائياً من THEME_CONFIG.colors أعلاه
   },
+
+  // الثيم الملكي الأصلي
   royal: {
    name: 'الملكي',
    colors: {
@@ -401,6 +406,8 @@ const THEME_CONFIG = {
     black:      '#131A17'
    }
   },
+
+  // الثيم الساحلي الأصلي
   coastal: {
    name: 'الساحلي',
    colors: {
@@ -424,29 +431,33 @@ const THEME_CONFIG = {
     black:      '#1E2728'
    }
   },
+
+  // الثيم الليلي المطوّر
   midnight: {
    name: 'الليلي',
    colors: {
-    bg:         '#141D2B',
-    board:      '#263449',
-    empty:      '#354256',
-    card:       '#1D293B',
+    bg:         '#111827',
+    board:      '#29364A',
+    empty:      '#35445B',
+    card:       '#1E293B',
     text:       '#F1F5F9',
     onBg:       '#F1F5F9',
-    blue:       '#42B7C5',
-    red:        '#F07862',
-    slot1:      '#65A68B',
-    slot2:      '#9B83C9',
-    slot3:      '#4F78B5',
-    slot4:      '#B5824A',
-    hammer:     '#E5B94F',
-    hammerBg1:  '#F0C962',
-    hammerBg2:  '#CFA037',
-    hammerBg3:  '#F8DE8B',
-    hammerText: '#231B07',
+    blue:       '#45B8E8',
+    red:        '#FF786B',
+    slot1:      '#69B99A',
+    slot2:      '#E5B85C',
+    slot3:      '#A78BDA',
+    slot4:      '#6D91CF',
+    hammer:     '#F3C75B',
+    hammerBg1:  '#FFDC80',
+    hammerBg2:  '#C99735',
+    hammerBg3:  '#FFF0B5',
+    hammerText: '#30220A',
     black:      '#090E16'
    }
   },
+
+  // ثيم المرح الأصلي
   candy: {
    name: 'المرح',
    colors: {
@@ -468,6 +479,114 @@ const THEME_CONFIG = {
     hammerBg3:  '#F4D484',
     hammerText: '#fffdf5',
     black:      '#292524'
+   }
+  },
+
+  // -------------------------------------------------------
+  // ثيم الأركيد: ألوان ألعاب الفيديو التنافسية
+  // -------------------------------------------------------
+  arcade: {
+   name: 'الأركيد',
+   colors: {
+    bg:         '#17152B',
+    board:      '#35304F',
+    empty:      '#282440',
+    card:       '#211D39',
+    text:       '#F8F4FF',
+    onBg:       '#F8F4FF',
+    blue:       '#4CC9F0',
+    red:        '#FF5D8F',
+    slot1:      '#8BD450',
+    slot2:      '#FFC857',
+    slot3:      '#B58CFF',
+    slot4:      '#FF9566',
+    hammer:     '#FFD166',
+    hammerBg1:  '#FFE08A',
+    hammerBg2:  '#E5A82E',
+    hammerBg3:  '#FFF0B8',
+    hammerText: '#30200A',
+    black:      '#0B0917'
+   }
+  },
+
+  // -------------------------------------------------------
+  // ثيم الواحة: مستوحى من ألوان الصحراء والبحر
+  // -------------------------------------------------------
+  oasis: {
+   name: 'الواحة',
+   colors: {
+    bg:         '#F3E8D5',
+    board:      '#D6BC96',
+    empty:      '#EAD9BC',
+    card:       '#FFF9EE',
+    text:       '#3D3025',
+    onBg:       '#3D3025',
+    blue:       '#286C8E',
+    red:        '#C65343',
+    slot1:      '#788D59',
+    slot2:      '#C18A36',
+    slot3:      '#89719D',
+    slot4:      '#478C83',
+    hammer:     '#C89436',
+    hammerBg1:  '#E5B95E',
+    hammerBg2:  '#B47A27',
+    hammerBg3:  '#F5D895',
+    hammerText: '#FFFDF5',
+    black:      '#261D17'
+   }
+  },
+
+  // -------------------------------------------------------
+  // ثيم الغابة: طبيعي وهادئ وأنيق
+  // -------------------------------------------------------
+  forest: {
+   name: 'الغابة',
+   colors: {
+    bg:         '#E7EDE4',
+    board:      '#B9C9B3',
+    empty:      '#DCE7D8',
+    card:       '#F7FAF3',
+    text:       '#26382D',
+    onBg:       '#26382D',
+    blue:       '#286F78',
+    red:        '#B95349',
+    slot1:      '#6D925C',
+    slot2:      '#BE9145',
+    slot3:      '#8875A4',
+    slot4:      '#528A9B',
+    hammer:     '#C99D43',
+    hammerBg1:  '#E7C16E',
+    hammerBg2:  '#B78730',
+    hammerBg3:  '#F4DFA8',
+    hammerText: '#FFFDF5',
+    black:      '#17251D'
+   }
+  },
+
+  // -------------------------------------------------------
+  // ثيم الكرنفال: حيوي ومرح ومناسب للجلسات العائلية
+  // -------------------------------------------------------
+  carnival: {
+   name: 'الكرنفال',
+   colors: {
+    bg:         '#F5EAF0',
+    board:      '#DCC6D3',
+    empty:      '#F0E2EB',
+    card:       '#FFFAFD',
+    text:       '#382C3A',
+    onBg:       '#382C3A',
+    blue:       '#526DD5',
+    red:        '#D94F70',
+    slot1:      '#79A76C',
+    slot2:      '#D49A45',
+    slot3:      '#9678BB',
+    slot4:      '#48A0A0',
+    hammer:     '#D7A83F',
+    hammerBg1:  '#F0C96A',
+    hammerBg2:  '#C18E2F',
+    hammerBg3:  '#F9E0A0',
+    hammerText: '#FFFDF5',
+    black:      '#281F2B'
    }
   }
  },
